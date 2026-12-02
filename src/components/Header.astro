@@ -1,4 +1,5 @@
 ---
+import Mono from '../assets/mt-monogram.svg?raw';
 const path = Astro.url.pathname.replace(/\.html$/, '');
 const links = [
   { href: '/skills', label: 'Skills' },
@@ -8,7 +9,7 @@ const links = [
 ---
 <header class="hdr">
   <div class="wrap row">
-    <a href="/" class="mark" aria-label="Mateo Tirone, home">Mateo&nbsp;Tirone</a>
+    <a href="/" class="mark" aria-label="Mateo Tirone, home"><span class="mono-mark" aria-hidden="true" set:html={Mono} /><span>Mateo&nbsp;Tirone</span></a>
     <nav aria-label="Main">
       {links.map((l) => <a href={l.href} aria-current={path.startsWith(l.href) ? 'page' : undefined}>{l.label}</a>)}
       <a href="/newsletter#signup" class="cta">Get the free skills</a>
@@ -18,7 +19,10 @@ const links = [
 <style>
   .hdr { border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 5; background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(10px); view-transition-name: hdr; }
   .row { display: flex; align-items: center; justify-content: space-between; height: 64px; gap: 16px; }
-  .mark { font-weight: 700; font-size: 19px; letter-spacing: -0.01em; text-decoration: none; }
+  .mark { display: inline-flex; align-items: center; gap: 10px; font-weight: 700; font-size: 19px; letter-spacing: -0.01em; text-decoration: none; }
+  .mono-mark { display: block; width: 38px; line-height: 0; transition: transform 300ms var(--ease-out); }
+  .mono-mark :global(svg) { width: 100%; height: auto; }
+  .mark:hover .mono-mark { transform: rotate(-4deg) scale(1.06); }
   nav { display: flex; align-items: center; gap: 22px; font-size: 15px; }
   nav a { text-decoration: none; }
   nav a[aria-current] { background: linear-gradient(var(--accent), var(--accent)) no-repeat 0 90% / 100% 0.45em; }

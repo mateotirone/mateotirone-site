@@ -1,9 +1,11 @@
 ---
 import { SITE } from '../data/site';
+import Mono from '../assets/mt-monogram.svg?raw';
 const year = new Date().getFullYear();
 ---
 <footer class="ftr">
   <div class="wrap grid">
+    <span class="fmono" aria-hidden="true" set:html={Mono} />
     <p class="big">Built by AI agents.<br />Directed by me.</p>
     <div class="cols mono">
       <a href="/skills">Skills</a>
@@ -17,6 +19,8 @@ const year = new Date().getFullYear();
 <style>
   .ftr { border-top: 2px solid var(--ink); margin-top: 0; padding: 56px 0 40px; background: var(--panel); }
   .grid { display: grid; gap: 32px; grid-template-columns: 1fr auto; align-items: end; }
+  .fmono { grid-column: 1 / -1; display: block; width: clamp(120px, 18vw, 220px); line-height: 0; }
+  .fmono :global(svg) { width: 100%; height: auto; }
   .big { font-size: clamp(28px, 4vw, 48px); line-height: 1.02; letter-spacing: -0.03em; font-weight: 700; margin: 0; }
   .cols { display: flex; gap: 20px; flex-wrap: wrap; }
   .cols a { text-decoration: none; }
