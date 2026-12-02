@@ -1,0 +1,56 @@
+---
+import Base from '../../layouts/Base.astro';
+import SpecSheet from '../../components/SpecSheet.astro';
+import Signup from '../../components/Signup.astro';
+import { SITE, SKILLS } from '../../data/site';
+export function getStaticPaths() { return SKILLS.map((s) => ({ params: { slug: s.slug }, props: { skill: s } })); }
+const { skill } = Astro.props;
+const idx = SKILLS.findIndex((s) => s.slug === skill.slug);
+const next = SKILLS[(idx + 1) % SKILLS.length];
+const ready = skill.status === 'packaging';
+const schema = {
+  '@context': 'https://schema.org', '@type': 'SoftwareApplication', name: `${skill.name} (Claude skill)`,
+  applicationCategory: 'DeveloperApplication', description: skill.does,
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+  author: { '@type': 'Person', name: SITE.name, url: SITE.url },
+};
+---
+<Base title={`${skill.name}: free Claude skill`} description={`${skill.does} A free Claude skill by Mateo Tirone.`} schema={schema}>
+  <section class="wrap page">
+    <div class="copy">
+      <a href="/skills" class="mono back">← All skills</a>
+      <p class="mono muted">{skill.code} · Claude skill · Free</p>
+      <h1>{skill.name}</h1>
+      <p class="lede">{skill.does}</p>
+      <div class="box">
+        <p class="mono">{ready ? 'Packaging now' : 'Coming soon'}</p>
+        <p>{ready ? 'This one is being packaged for download. Leave your email and it lands in your inbox the day it’s ready.' : 'Not packaged yet. Leave your email and you’ll get it the week it ships, along with every skill before it.'}</p>
+        <Signup source={`skill-${skill.slug}`} label="Send it to me" />
+      </div>
+      <h2>Where it came from</h2>
+      <p>{skill.from}. If I do something by hand twice, I turn it into a skill, and then I give it away.</p>
+      <h2>Who it’s for</h2>
+      <p>{skill.for}.</p>
+    </div>
+    <aside><SpecSheet skill={skill} size="hero" bare /></aside>
+  </section>
+  <section class="wrap nextup">
+    <a href={`/skills/${next.slug}`}><span class="mono muted">Next unit</span><span class="nm">{next.code} {next.name} →</span></a>
+  </section>
+</Base>
+<style>
+  .page { display: grid; grid-template-columns: 1.1fr 1fr; gap: clamp(32px, 6vw, 96px); padding-top: clamp(40px, 6vw, 80px); align-items: start; }
+  .back { font-size: 12px; text-decoration: none; display: inline-block; margin-bottom: 28px; }
+  h1 { font-size: clamp(48px, 7vw, 104px); line-height: 0.92; letter-spacing: -0.045em; margin: 10px 0 20px; }
+  .lede { font-size: 22px; color: var(--text2); margin: 0 0 32px; }
+  .box { border: 2px solid var(--ink); background: var(--panel); padding: 22px; margin-bottom: 40px; }
+  .box p { margin: 0 0 14px; }
+  .box .mono { font-size: 11px; display: inline-block; background: var(--accent); padding: 2px 6px; border: 1px solid var(--ink); }
+  h2 { font-size: 13px; font-family: var(--mono); text-transform: uppercase; font-weight: 400; letter-spacing: 0.02em; border-top: 1px solid var(--ink); padding-top: 12px; margin: 32px 0 8px; }
+  aside { position: sticky; top: 96px; }
+  .nextup { margin-top: 96px; }
+  .nextup a { display: flex; flex-direction: column; gap: 6px; border-top: 2px solid var(--ink); border-bottom: 1px solid var(--line); padding: 24px 0; text-decoration: none; }
+  .nm { font-size: clamp(28px, 4vw, 56px); font-weight: 700; letter-spacing: -0.03em; line-height: 1; transition: transform 300ms var(--ease-out); }
+  .nextup a:hover .nm { transform: translateX(10px); }
+  @media (max-width: 900px) { .page { grid-template-columns: minmax(0, 1fr); } aside { position: static; order: -1; } }
+</style>

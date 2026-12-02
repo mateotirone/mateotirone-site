@@ -1,0 +1,28 @@
+---
+const path = Astro.url.pathname.replace(/\.html$/, '');
+const links = [
+  { href: '/skills', label: 'Skills' },
+  { href: '/about', label: 'About' },
+  { href: '/newsletter', label: 'Newsletter' },
+];
+---
+<header class="hdr">
+  <div class="wrap row">
+    <a href="/" class="mark" aria-label="Mateo Tirone, home">Mateo&nbsp;Tirone</a>
+    <nav aria-label="Main">
+      {links.map((l) => <a href={l.href} aria-current={path.startsWith(l.href) ? 'page' : undefined}>{l.label}</a>)}
+      <a href="/newsletter#signup" class="cta">Get the free skills</a>
+    </nav>
+  </div>
+</header>
+<style>
+  .hdr { border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 5; background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(10px); view-transition-name: hdr; }
+  .row { display: flex; align-items: center; justify-content: space-between; height: 64px; gap: 16px; }
+  .mark { font-weight: 700; font-size: 19px; letter-spacing: -0.01em; text-decoration: none; }
+  nav { display: flex; align-items: center; gap: 22px; font-size: 15px; }
+  nav a { text-decoration: none; }
+  nav a[aria-current] { background: linear-gradient(var(--accent), var(--accent)) no-repeat 0 90% / 100% 0.45em; }
+  .cta { font-family: var(--mono); font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; border: 1.5px solid var(--ink); padding: 8px 12px; background: var(--accent); }
+  .cta:hover { background: var(--hover); }
+  @media (max-width: 640px) { nav a:not(.cta) { display: none; } }
+</style>

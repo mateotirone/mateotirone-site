@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://mateotirone.com/sitemap-index.xml

@@ -1,0 +1,26 @@
+---
+import { SITE } from '../data/site';
+const year = new Date().getFullYear();
+---
+<footer class="ftr">
+  <div class="wrap grid">
+    <p class="big">Built by AI agents.<br />Directed by me.</p>
+    <div class="cols mono">
+      <a href="/skills">Skills</a>
+      <a href="/about">About</a>
+      <a href="/newsletter">Newsletter</a>
+      {SITE.socials.map((s) => <a href={s.href} rel="me">{s.label}</a>)}
+    </div>
+    <p class="mono muted small">© {year} Mateo Tirone LLC · No cookies, no trackers</p>
+  </div>
+</footer>
+<style>
+  .ftr { border-top: 2px solid var(--ink); margin-top: 0; padding: 56px 0 40px; background: var(--panel); }
+  .grid { display: grid; gap: 32px; grid-template-columns: 1fr auto; align-items: end; }
+  .big { font-size: clamp(28px, 4vw, 48px); line-height: 1.02; letter-spacing: -0.03em; font-weight: 700; margin: 0; }
+  .cols { display: flex; gap: 20px; flex-wrap: wrap; }
+  .cols a { text-decoration: none; }
+  .cols a:hover { text-decoration: underline; }
+  .small { grid-column: 1 / -1; margin: 0; font-size: 11px; }
+  @media (max-width: 720px) { .grid { grid-template-columns: 1fr; } }
+</style>

@@ -1,0 +1,142 @@
+---
+import Base from '../layouts/Base.astro';
+import SpecSheet from '../components/SpecSheet.astro';
+import Signup from '../components/Signup.astro';
+import { SITE, SKILLS, RULES } from '../data/site';
+const [first, ...rest] = SKILLS;
+const schema = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: SITE.name,
+  url: SITE.url,
+  description: SITE.description,
+  jobTitle: 'Founder',
+  sameAs: SITE.socials.map((s) => s.href),
+};
+---
+<Base title={SITE.name} schema={schema}>
+  <section class="hero wrap">
+    <div class="left">
+      <p class="mono kicker"><span class="dot" aria-hidden="true"></span> Free Claude skills from real builds</p>
+      <h1>
+        <span class="line" style="--d:0">I don’t write code.</span>
+        <span class="line" style="--d:1">I direct AI to</span>
+        <span class="line" style="--d:2"><span class="hl">ship real products.</span></span>
+      </h1>
+      <p class="lede">Then I give away the Claude skills that did the work. One new skill a week, free, straight to your inbox.</p>
+      <Signup source="hero" />
+      <p class="mono muted note">Free. No spam. Unsubscribe in one click.</p>
+    </div>
+    <div class="right">
+      <p class="mono label">Latest unit <span aria-hidden="true">↓</span></p>
+      <SpecSheet skill={first} size="hero" />
+    </div>
+  </section>
+
+  <section class="count wrap" aria-label="The library so far">
+    <div class="num" data-reveal>{SKILLS.length}</div>
+    <div class="txt" data-reveal style="--i:1">
+      <p class="say">skills on the bench, <span class="hl">every one free.</span></p>
+      <p class="muted">Each one comes from a job I actually needed done: cleaning my laptop, running my mornings, moving this domain. If I used it twice, it becomes a skill you can install.</p>
+    </div>
+  </section>
+
+  <section class="lib wrap" aria-labelledby="lib-h">
+    <div class="head">
+      <h2 id="lib-h">The library</h2>
+      <a class="mono" href="/skills">All {SKILLS.length} spec sheets →</a>
+    </div>
+    <div class="grid">
+      {rest.slice(0, 7).map((s, i) => <SpecSheet skill={s} size={i === 0 ? 'big' : 'card'} i={i} />)}
+    </div>
+  </section>
+
+  <section class="rules wrap" aria-labelledby="rules-h">
+    <h2 id="rules-h" class="mono">How I work</h2>
+    <ol>
+      {RULES.map((r, i) => (
+        <li data-reveal style={`--i:${i}`}>
+          <span class="n mono">Rule {r.n}</span>
+          <p class="t">{r.title}</p>
+          <p class="b">{r.body}</p>
+        </li>
+      ))}
+    </ol>
+  </section>
+
+  <section class="about wrap" aria-labelledby="about-h">
+    <h2 id="about-h" class="mono">Who’s directing</h2>
+    <p class="say" data-reveal>I’m Mateo. I used to be a CTO. Now I’m the PM, QA and ops for a team of AI agents, and they write the code. I run several businesses this way, and I post what we ship, <span class="hl">receipts on screen.</span></p>
+    <a href="/about" class="mono">More about me →</a>
+  </section>
+
+  <section class="close" aria-labelledby="close-h">
+    <div class="wrap inner">
+      <h2 id="close-h">One skill a week. <span class="hl">Free.</span></h2>
+      <p>What I shipped that week, plus a new Claude skill you can install in a minute.</p>
+      <Signup source="footer" label="I’m in" />
+    </div>
+  </section>
+</Base>
+
+<style>
+  .hero { display: grid; grid-template-columns: 1.25fr 1fr; gap: clamp(32px, 5vw, 80px); align-items: center; padding-top: clamp(32px, 5vw, 72px); padding-bottom: clamp(48px, 8vw, 120px); }
+  .kicker { display: flex; align-items: center; gap: 10px; margin: 0 0 24px; }
+  .dot { width: 9px; height: 9px; background: var(--accent); border: 1.5px solid var(--ink); border-radius: 50%; animation: pulse 2.4s var(--ease-in-out) infinite; }
+  @keyframes pulse { 50% { transform: scale(1.35); } }
+  h1 { font-size: clamp(46px, 6.3vw, 96px); line-height: 0.92; letter-spacing: -0.045em; margin: 0 0 28px; font-weight: 700; }
+  .line { display: block; }
+  .js .line { opacity: 0; transform: translateY(0.35em); animation: rise 800ms var(--ease-out) forwards; animation-delay: calc(var(--d) * 110ms + 80ms); }
+  @keyframes rise { to { opacity: 1; transform: none; } }
+  .hero .hl { transition-delay: 600ms; }
+  .lede { font-size: clamp(19px, 1.6vw, 22px); color: var(--text2); max-width: 34ch; margin: 0 0 28px; }
+  .note { font-size: 11px; margin: 14px 0 0; }
+  .right { position: relative; min-width: 0; }
+  .left { min-width: 0; }
+  .label { font-size: 11px; margin: 0 0 10px; }
+
+  .count { display: grid; grid-template-columns: auto 1fr; gap: clamp(20px, 4vw, 56px); align-items: center; border-top: 2px solid var(--ink); border-bottom: 1px solid var(--line); padding-top: 28px; padding-bottom: 28px; }
+  .num { font-family: var(--mono); font-weight: 800; font-size: clamp(140px, 22vw, 320px); line-height: 0.8; letter-spacing: -0.08em; }
+  .say { font-size: clamp(26px, 3.2vw, 44px); line-height: 1.08; letter-spacing: -0.025em; font-weight: 600; margin: 0 0 14px; }
+  .txt .muted { max-width: 56ch; margin: 0; }
+
+  .lib { padding-top: clamp(64px, 9vw, 120px); }
+  .head { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; margin-bottom: 24px; }
+  .head h2 { font-size: clamp(36px, 5vw, 64px); letter-spacing: -0.04em; margin: 0; line-height: 1; }
+  .head a { font-size: 12px; }
+  .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
+  .grid > :global(.big) { grid-column: span 2; }
+
+  .rules { padding-top: clamp(80px, 10vw, 140px); }
+  .rules h2, .about h2 { font-size: 12px; font-weight: 400; margin: 0 0 18px; }
+  .rules ol { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); border-top: 2px solid var(--ink); }
+  .rules li { padding: 22px 24px 0 0; border-right: 1px solid var(--line); margin-right: 24px; }
+  .rules li:last-child { border-right: 0; margin-right: 0; }
+  .n { font-size: 11px; color: var(--accent-ink); font-weight: 700; }
+  .t { font-size: clamp(22px, 2.2vw, 30px); line-height: 1.08; letter-spacing: -0.02em; font-weight: 700; margin: 10px 0; }
+  .b { color: var(--text2); margin: 0; font-size: 16px; }
+
+  .about { padding-top: clamp(80px, 10vw, 140px); max-width: 1100px; margin-left: auto; margin-right: auto; }
+  .about .say { margin-bottom: 22px; }
+  .about a { font-size: 12px; }
+
+  .close { margin-top: clamp(80px, 10vw, 140px); background: var(--ink); color: #fff; padding: clamp(56px, 8vw, 104px) 0; }
+  .close h2 { font-size: clamp(44px, 7vw, 104px); line-height: 0.95; letter-spacing: -0.045em; margin: 0 0 16px; }
+  .close .hl { color: #fff; transition: background-size var(--dur-slow) var(--ease-out), color 300ms 400ms; }
+  .close .hl.on { color: var(--ink); }
+  .close p { color: #D5D8CF; font-size: 20px; margin: 0 0 28px; max-width: 46ch; }
+  .close :global(.signup) { box-shadow: 6px 6px 0 var(--accent); border-color: #fff; }
+
+  @media (max-width: 980px) {
+    .hero { grid-template-columns: minmax(0, 1fr); }
+    .grid { grid-template-columns: repeat(2, 1fr); }
+    .rules ol { grid-template-columns: minmax(0, 1fr); }
+    .rules li { border-right: 0; margin-right: 0; border-bottom: 1px solid var(--line); padding-bottom: 22px; }
+  }
+  @media (max-width: 600px) {
+    .count { grid-template-columns: minmax(0, 1fr); }
+    .grid { grid-template-columns: minmax(0, 1fr); }
+    .grid > :global(.big) { grid-column: auto; grid-row: auto; }
+    .grid > :global(:nth-child(n+4)) { display: none; }
+  }
+</style>

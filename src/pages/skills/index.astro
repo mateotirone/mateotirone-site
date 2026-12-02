@@ -1,0 +1,26 @@
+---
+import Base from '../../layouts/Base.astro';
+import SpecSheet from '../../components/SpecSheet.astro';
+import Signup from '../../components/Signup.astro';
+import { SKILLS } from '../../data/site';
+---
+<Base title="Free Claude skills" description="Free Claude skills taken from real work: Mac storage cleanup, a morning brief, thread status, page layout plans and more.">
+  <section class="wrap top">
+    <p class="mono muted">The library · {SKILLS.length} units</p>
+    <h1>Free Claude skills, <span class="hl">pulled from real work.</span></h1>
+    <p class="lede">Every skill here started as a job I needed done. Each spec sheet says where it came from and who it’s for. New ones land in the newsletter first.</p>
+    <Signup source="skills" label="Send me new skills" />
+  </section>
+  <section class="wrap grid">
+    {SKILLS.map((s, i) => <SpecSheet skill={s} i={i % 3} size={i === 0 ? 'big' : 'card'} />)}
+  </section>
+</Base>
+<style>
+  .top { padding-top: clamp(48px, 7vw, 96px); padding-bottom: 56px; max-width: 1000px; margin: 0; }
+  h1 { font-size: clamp(44px, 6.6vw, 96px); line-height: 0.94; letter-spacing: -0.045em; margin: 14px 0 22px; }
+  .lede { font-size: 20px; color: var(--text2); max-width: 52ch; margin: 0 0 28px; }
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  .grid > :global(.big) { grid-column: span 2; }
+  @media (max-width: 900px) { .grid { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 600px) { .grid { grid-template-columns: minmax(0, 1fr); } .grid > :global(.big) { grid-column: auto; } }
+</style>

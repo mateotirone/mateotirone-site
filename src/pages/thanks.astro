@@ -1,0 +1,16 @@
+---
+import Base from '../layouts/Base.astro';
+---
+<Base title="You’re in" noindex>
+  <section class="wrap t">
+    <p class="mono muted">Signed up</p>
+    <h1>You’re in. <span class="hl">Skills incoming.</span></h1>
+    <p>The first skill lands in your inbox the day it’s packaged, then one a week. If you don’t see it, check spam and mark it “not spam” so the next one gets through.</p>
+    <a class="btn" href="/skills">Browse the library</a>
+  </section>
+</Base>
+<style>
+  .t { padding-top: clamp(64px, 10vw, 140px); max-width: 900px; }
+  h1 { font-size: clamp(44px, 7vw, 96px); line-height: 0.93; letter-spacing: -0.045em; margin: 12px 0 24px; }
+  p { font-size: 20px; color: var(--text2); margin: 0 0 32px; }
+</style>

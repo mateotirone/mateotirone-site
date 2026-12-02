@@ -1,0 +1,40 @@
+---
+import Base from '../layouts/Base.astro';
+import Signup from '../components/Signup.astro';
+import { SITE } from '../data/site';
+---
+<Base title="About" description="Mateo Tirone is a former CTO who now runs a team of AI agents as their PM, QA and ops, and gives away the Claude skills behind the work.">
+  <section class="wrap a">
+    <p class="mono muted">About</p>
+    <h1>The operator, <span class="hl">not the coder.</span></h1>
+    <div class="cols">
+      <div class="body">
+        <p class="big">I’m Mateo Tirone. I used to be a CTO. These days I don’t write the code; a team of AI agents does. I’m their PM, their QA and their ops.</p>
+        <p>I run several businesses this way. The work is the content: when something ships, I show what it did and what the AI got wrong, and I hand over the skill behind it so you can use it too.</p>
+        <p>What you won’t get here: hustle talk, tool-of-the-week news, or tutorials racing to cover every release first. Just real builds, calmly explained, with the receipts on screen.</p>
+        <p>Nothing is for sale. The skills are free, and so is the newsletter.</p>
+      </div>
+      <dl class="facts">
+        <div><dt class="mono">Was</dt><dd>CTO</dd></div>
+        <div><dt class="mono">Now</dt><dd>PM, QA and ops for a team of AI agents</dd></div>
+        <div><dt class="mono">Gives away</dt><dd>Claude skills from real work</dd></div>
+        <div><dt class="mono">Sells</dt><dd>Nothing, for now</dd></div>
+        {SITE.socials.length > 0 && <div><dt class="mono">Follow</dt><dd>{SITE.socials.map((s) => <a href={s.href} rel="me">{s.label}</a>)}</dd></div>}
+      </dl>
+    </div>
+    <div class="cta"><Signup source="about" /></div>
+  </section>
+</Base>
+<style>
+  .a { padding-top: clamp(48px, 7vw, 96px); }
+  h1 { font-size: clamp(48px, 8vw, 128px); line-height: 0.9; letter-spacing: -0.05em; margin: 12px 0 48px; }
+  .cols { display: grid; grid-template-columns: 1.5fr 1fr; gap: clamp(32px, 6vw, 96px); }
+  .body p { font-size: 19px; color: var(--text2); max-width: 60ch; }
+  .body .big { font-size: clamp(24px, 2.6vw, 34px); line-height: 1.15; letter-spacing: -0.02em; color: var(--text); font-weight: 600; margin-top: 0; }
+  .facts { margin: 0; border-top: 2px solid var(--ink); align-self: start; }
+  .facts div { display: grid; grid-template-columns: 110px 1fr; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+  .facts dt { font-size: 11px; color: var(--muted); padding-top: 4px; }
+  .facts dd { margin: 0; font-weight: 600; }
+  .cta { margin-top: 64px; }
+  @media (max-width: 800px) { .cols { grid-template-columns: minmax(0, 1fr); } }
+</style>

@@ -1,0 +1,28 @@
+---
+import Base from '../layouts/Base.astro';
+import Signup from '../components/Signup.astro';
+---
+<Base title="Newsletter" description="A weekly email from Mateo Tirone: what his AI agents shipped that week, plus one new free Claude skill.">
+  <section class="wrap n">
+    <p class="mono muted">The newsletter · Weekly</p>
+    <h1>What I shipped this week, <span class="hl">plus one free skill.</span></h1>
+    <ol class="what">
+      <li data-reveal><span class="mono">01</span><p><strong>The week’s build log.</strong> What the agents shipped, what broke, what I changed.</p></li>
+      <li data-reveal style="--i:1"><span class="mono">02</span><p><strong>One new Claude skill.</strong> Ready to install, with the job it came from.</p></li>
+      <li data-reveal style="--i:2"><span class="mono">03</span><p><strong>One rule.</strong> Something I learned about running work through AI.</p></li>
+    </ol>
+    <div id="signup"><Signup source="newsletter" label="Subscribe free" /></div>
+    <p class="mono muted note">Free. One email a week. Unsubscribe in one click.</p>
+  </section>
+</Base>
+<style>
+  .n { padding-top: clamp(48px, 7vw, 96px); max-width: 1100px; }
+  h1 { font-size: clamp(44px, 7vw, 104px); line-height: 0.93; letter-spacing: -0.045em; margin: 12px 0 48px; }
+  .what { list-style: none; padding: 0; margin: 0 0 48px; border-top: 2px solid var(--ink); }
+  .what li { display: grid; grid-template-columns: 64px 1fr; gap: 12px; padding: 18px 0; border-bottom: 1px solid var(--line); font-size: 20px; }
+  .what p { margin: 0; color: var(--text2); }
+  .what strong { color: var(--text); }
+  .what .mono { color: var(--accent-ink); font-weight: 700; padding-top: 5px; }
+  .note { font-size: 11px; margin-top: 14px; }
+  #signup { scroll-margin-top: 120px; }
+</style>

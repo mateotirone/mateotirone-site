@@ -1,0 +1,11 @@
+---
+interface Props { id?: string; label?: string; source?: string }
+const { id, label = 'Get the free skills', source = 'site' } = Astro.props;
+---
+<form class="signup" method="post" action="/api/subscribe" id={id}>
+  <label class="hp">Leave this empty <input name="website" tabindex="-1" autocomplete="off" /></label>
+  <input type="hidden" name="source" value={source} />
+  <label for={`email-${source}`} class="hp">Email address</label>
+  <input id={`email-${source}`} type="email" name="email" required placeholder="you@email.com" autocomplete="email" />
+  <button type="submit">{label} →</button>
+</form>

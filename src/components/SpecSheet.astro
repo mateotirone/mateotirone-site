@@ -1,0 +1,54 @@
+---
+import type { Skill } from '../data/site';
+interface Props { skill: Skill; size?: 'hero' | 'big' | 'card'; i?: number; bare?: boolean }
+const { skill, size = 'card', i = 0, bare = false } = Astro.props;
+const status = skill.status === 'packaging' ? 'Packaging now' : 'Coming soon';
+const Tag = size === 'hero' ? 'div' : 'a';
+---
+<Tag class={`unit ${size}`} href={size === 'hero' ? undefined : `/skills/${skill.slug}`} data-reveal style={`--i:${i}`}>
+  <div class="top mono">
+    <span>Claude skill</span>
+    <span class={`st ${skill.status}`}>{status}</span>
+  </div>
+  <div class="code" aria-hidden="true">{skill.code}</div>
+  {!bare && <h3 class="name">{skill.name}</h3>}
+  {!bare && <p class="does">{skill.does}</p>}
+  <dl class="spec">
+    <div><dt class="mono">Unit</dt><dd class="mono">{skill.code}</dd></div>
+    <div><dt class="mono">Came from</dt><dd>{skill.from}</dd></div>
+    <div><dt class="mono">Made for</dt><dd>{skill.for}</dd></div>
+    <div><dt class="mono">Price</dt><dd><span class="free">Free</span></dd></div>
+  </dl>
+  {size !== 'hero' && <span class="go mono">Open the spec sheet →</span>}
+</Tag>
+<style>
+  .unit { position: relative; min-width: 0; display: flex; flex-direction: column; background: var(--card); border: 2px solid var(--ink); padding: 20px; color: inherit; text-decoration: none; transition: transform 260ms var(--ease-out), box-shadow 260ms var(--ease-out); }
+  a.unit:hover { transform: translate(-3px, -3px); box-shadow: 6px 6px 0 var(--ink); }
+  a.unit:hover .code { color: var(--ink); }
+  .top { display: flex; justify-content: space-between; gap: 12px; font-size: 11px; border-bottom: 1px solid var(--line); padding-bottom: 10px; }
+  .st { padding: 2px 6px; border: 1px solid var(--line2); }
+  .st.packaging { background: var(--accent); border-color: var(--ink); }
+  .code { font-family: var(--mono); font-weight: 700; font-size: clamp(56px, 7vw, 96px); line-height: 0.9; letter-spacing: -0.05em; color: var(--line2); margin: 18px 0 10px; white-space: nowrap; transition: color 260ms var(--ease-out); }
+  .name { font-size: 26px; line-height: 1.05; letter-spacing: -0.02em; margin: 0 0 8px; }
+  .does { color: var(--text2); margin: 0 0 18px; font-size: 16px; }
+  .spec { margin: auto 0 0; border-top: 1px solid var(--ink); font-size: 14px; }
+  .spec div { display: grid; grid-template-columns: 96px 1fr; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+  .spec dt { font-size: 10.5px; color: var(--muted); padding-top: 2px; }
+  .spec dd { margin: 0; }
+  .free { background: var(--accent); padding: 0 4px; font-weight: 600; }
+  .go { font-size: 11px; margin-top: 14px; color: var(--accent-ink); font-weight: 700; }
+
+  .big .code { font-size: clamp(72px, 9vw, 136px); color: var(--ink); }
+  .big .name { font-size: clamp(30px, 3.2vw, 42px); }
+
+  .hero { padding: 24px; box-shadow: 10px 10px 0 var(--ink); }
+  .hero .code { font-size: clamp(72px, 8.6vw, 136px); color: var(--ink); margin: 10px 0 6px; }
+  .hero .name { font-size: clamp(28px, 2.8vw, 38px); }
+  /* Spec rows tick in one by one on load */
+  .js .hero .spec div { opacity: 0; transform: translateX(-8px); animation: tick 500ms var(--ease-out) forwards; }
+  .js .hero .spec div:nth-child(1) { animation-delay: 700ms; }
+  .js .hero .spec div:nth-child(2) { animation-delay: 820ms; }
+  .js .hero .spec div:nth-child(3) { animation-delay: 940ms; }
+  .js .hero .spec div:nth-child(4) { animation-delay: 1060ms; }
+  @keyframes tick { to { opacity: 1; transform: none; } }
+</style>
