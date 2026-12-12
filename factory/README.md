@@ -4,11 +4,12 @@ A 3D factory floor where Sitefetch client sites ride a conveyor through the webs
 (Discover, Research, Art direction, Plan, Build, Polish, your review, Launch). Robot agents work each
 station, Penny wanders the floor. The look is a dark warehouse whose big windows follow the viewer's local time of day. A site board lists every site to open and review (the MEG Cleaning Co. Phase 2 prototype is the one real site, in `public/sites/meg/`), and sites waiting for review can be approved or sent back.
 
-Site builds run on sample data and a timer for now. The **agent team corner** (Chief, Researcher, Builder, Reviewer,
+Site builds come from the live builds feed as soon as it has a build; until then the floor runs sample builds on a timer. The **agent team corner** (Chief, Researcher, Builder, Reviewer,
 Scribe) reads the live autopilot status feed through `/api/status` and falls back to sample data when it can't.
 
 - `public/index.html`: the whole page (Three.js from jsDelivr).
-- `worker.js`: serves the page and proxies the feed (issue labelled `autopilot-status` in sitefetch-crm,
+- `worker.js`: serves the page and proxies both feeds: `/api/builds` (issue labelled `builds-status`, schema
+  `sitefetch.builds.status/v1`, written by every phase skill via sitefetch-crm `scripts/build-status.sh`) and `/api/status` (issue labelled `autopilot-status` in sitefetch-crm,
   schema `sitefetch.autopilot.status/v1`, see `agents/STATUS-FEED.md` there) with ETag caching. The token stays server-side.
 
 ## Deploy (Cloudflare, zone mateotirone.com)

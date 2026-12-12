@@ -491,11 +491,12 @@ function penStep(dt,t){if(pen.sit||!pen.route.length){pen.wait-=dt;pen.legs.forE
 /* ---------- builds ---------- */
 const POOL=[['Brickell Paws Grooming','Dog groomer','#2E6F5E'],['Coral Way Plumbing','Plumber','#1F4FA3'],['Little Havana Tile Co.','Tile installer','#B5432B'],['Key Pool Care','Pool service','#0E8FB0'],['Doral Auto Glass','Auto glass','#3B3F46'],['Sunset Lawn Co.','Lawn care','#4F8A2B'],['Allapattah Locksmith','Locksmith','#C8961E'],['Hialeah Fresh Cleaning','House cleaner','#6B4BA1'],['Kendall Climate HVAC','HVAC','#D0342C'],['Wynwood Mobile Detail','Car detailing','#7A2E8C'],['Grove Pest Pros','Pest control','#8A6D1F'],['Miami Lakes Movers','Movers','#E0712C'],['Pinecrest Window Wash','Window cleaning','#2B7BB9'],['Westchester Roof Repair','Roofer','#5A3E2B'],['North Beach Nails','Nail salon','#C2417A'],['Flagami Appliance Fix','Appliance repair','#2F6D8F']];
 const SIGS=['a before and after slider of real jobs','the owner on the job, as the hero photo','a map of the neighbourhoods they cover','their van, shot head on, as the hero','a price card in their own words','a wall of their best Google reviews','a three-step booking strip in their colours'];
-let poolI=0,nextId=1,sim=140,speed=RM?1:4,auto=false,shipped=0,rejected=0,nextSpawn=sim+20,selB=null,selS=null;
+let liveMode=false,poolI=0,nextId=1,sim=140,speed=RM?1:4,auto=false,shipped=0,rejected=0,nextSpawn=sim+20,selB=null,selS=null;
 const builds=[],logs=[],shelfItems=[];
 const slug=n=>n.toLowerCase().replace(/&/g,'and').replace(/[^a-z0-9]+/g,'').slice(0,22);
 function clockStr(m){m=Math.floor(m);const tot=480+m,d=Math.floor(tot/1440)+1,mm=tot%1440;return `Day ${d}, ${String(Math.floor(mm/60)).padStart(2,'0')}:${String(mm%60).padStart(2,'0')}`}
 const hhmm=m=>clockStr(m).split(', ')[1];
+const tLog=l=>liveMode?new Date(l.real).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}):hhmm(l.at);
 
 function makeCrate(b){const g=new THREE.Group();mk(B(1.6,.16,1.3),K_,g,{y:.08,o:0});
  const fr=mk(B(1.5,1.08,.16),W_,g,{y:.72,o:.05});
@@ -508,7 +509,7 @@ function spawn(o={}){const d=POOL[poolI++%POOL.length];const reject=o.reject??Ma
   sig:pick(SIGS),pages:pick([3,3,6,1,3]),kws:rand(18,64),tests:rand(14,40),lh:rand(95,100),fixes:rand(2,9),st:0,state:'move',s:0,p:0,t0:sim,drop:0},o);
  b.domain=slug(b.name)+'.com';makeCrate(b);return b}
 
-function log(b,text){logs.unshift({at:sim,text,id:b?b.id:0});if(logs.length>200)logs.pop();renderTicker()}
+function log(b,text){logs.unshift({at:sim,real:Date.now(),text,id:b?b.id:0});if(logs.length>200)logs.pop();renderTicker()}
 const MSG={
  discover:b=>b.reject?`${b.name}: ${b.reviews} reviews, ${b.photos} owner photos. Under the 15 review, 3 photo bar, set aside.`:`${b.name}: ${b.reviews} reviews, ${b.photos} owner photos, no website. Passed the gate.`,
  research:b=>`${b.name}: ${b.kws} keywords mapped. Lead term "${b.niche.toLowerCase()} miami".`,
@@ -521,15 +522,15 @@ const MSG={
 function arrive(b){if(b.st>=ST.length){b.state='hop';b.h=0;b.from=b.obj.position.clone();const slot=shelfItems.length%SLOTS.length;
    if(shelfItems.length>=SLOTS.length){const old=shelfItems.shift();scene.remove(old.obj);pickables.splice(pickables.indexOf(old.obj),1);shelfItems.forEach((o,i)=>o.obj.position.copy(SLOTS[i]))}
    b.to=SLOTS[shelfItems.length].clone();shelfItems.push(b);return}
- const s=ST[b.st];if(s.k==='review'){b.state='wait';b.w=0;log(b,`${b.name} is ready for your review.`);return}
- b.state='work';b.p=0;b.dur=s.dur*(.7+Math.random()*.7)}
+ const s=ST[b.st];if(s.k==='review'&&!b.live){b.state='wait';b.w=0;log(b,`${b.name} is ready for your review.`);return}
+ if(b.live&&b.liveStatus==='waiting'){b.state='wait';b.w=0;return}b.state='work';b.p=b.live?.5:0;b.dur=s.dur*(.7+Math.random()*.7)}
 function finish(b){const s=ST[b.st];
  if(b.fix){b.fix=false;b.state='wait';b.w=0;b.p=0;log(b,`Gloss fixed your notes on ${b.name}. Back in your queue.`);return}
  s.done++;s.mins+=b.dur;log(b,MSG[s.k](b));
  if(s.k==='discover'&&b.reject){b.state='reject';b.h=0;b.from=b.obj.position.clone();rejected++;return}
  b.st++;b.p=0;b.state='move';b.bump=.35;if(b.st>=ST.length){shipped++}}
-function approve(b,isAuto){if(!b||b.state!=='wait')return;ST[6].done++;log(b,isAuto?`Auto-approved ${b.name}.`:`You approved ${b.name}.`);b.st++;b.state='move';b.bump=.35;render(true)}
-function sendBack(b,note){if(!b||b.state!=='wait')return;b.fix=true;b.state='work';b.p=0;b.dur=12;log(b,note?`You sent ${b.name} back: "${note.slice(0,120)}"`:`You sent ${b.name} back. Gloss is on your notes.`);render(true)}
+function approve(b,isAuto){if(!b||b.state!=='wait'||b.live)return;ST[6].done++;log(b,isAuto?`Auto-approved ${b.name}.`:`You approved ${b.name}.`);b.st++;b.state='move';b.bump=.35;render(true)}
+function sendBack(b,note){if(!b||b.state!=='wait'||b.live)return;b.fix=true;b.state='work';b.p=0;b.dur=12;log(b,note?`You sent ${b.name} back: "${note.slice(0,120)}"`:`You sent ${b.name} back. Gloss is on your notes.`);render(true)}
 
 // level for the crate face: stage index plus progress
 function lvl(b){if(b.state==='done'||b.state==='hop')return 9;if(b.state==='reject'||b.state==='gone')return .99;return b.st+(b.state==='work'&&!b.fix?Math.min(1,b.p):0)}
@@ -571,7 +572,7 @@ log(null,'Shift started. 8 sites on the floor.');
 const tmp=new THREE.Vector3();
 function step(dt,t){const sdt=dt*speed;sim+=sdt;const v=speed?2.4*Math.min(3,1+speed/6):0;
  slatOff=(slatOff+v*dt*.6)%L;
- if(speed&&sim>=nextSpawn){const busyIntake=builds.some(b=>b.state==='move'&&b.st===0&&b.s<2.2);const live=builds.filter(b=>!['done','gone'].includes(b.state)).length;
+ if(speed&&!liveMode&&sim>=nextSpawn){const busyIntake=builds.some(b=>b.state==='move'&&b.st===0&&b.s<2.2);const live=builds.filter(b=>!['done','gone'].includes(b.state)).length;
   if(!busyIntake&&live<11){addBuild();nextSpawn=sim+rand(28,55)}else nextSpawn=sim+5}
  for(const b of builds){if(b.state==='done'||b.state==='gone')continue;const o=b.obj;
   if(b.state==='move'){const last=b.st>=ST.length;const tgt=last?L:ST[b.st].s;
@@ -677,9 +678,11 @@ function mockSite(b){const n=esc(b.name),ni=esc(b.niche.toLowerCase());
  <footer>${n} · Miami, FL · ${esc(b.domain)}</footer></div>`}
 function openSite(key){const real=REAL.find(r=>r.key===key);const b=real?null:byId(key);if(!real&&!b)return;revKey=key;lastFocus=document.activeElement;
  $('#rv-t').textContent=real?real.name:b.name;$('#rv-m').textContent=real?real.note:`${b.niche} · ${statusText(b)} · ${b.domain}`;
- const canReview=b&&b.state==='wait';$('#rv-ok').hidden=!canReview;$('#rv-back').hidden=!canReview;$('#rv-note').hidden=true;$('#rv-dev').hidden=false;$('#rv-all').hidden=false;
+ const canReview=b&&b.state==='wait'&&!b.live;$('#rv-ok').hidden=!canReview;$('#rv-back').hidden=!canReview;$('#rv-note').hidden=true;$('#rv-dev').hidden=false;$('#rv-all').hidden=false;
  frame.className='rv-frame'+(dev==='phone'?' phone':'');
  if(real)frame.innerHTML=`<iframe src="${esc(real.src)}" title="${esc(real.name)} preview"></iframe>`;
+ else if(b.live&&b.previewUrl)frame.innerHTML=`<iframe src="${esc(b.previewUrl)}" title="${esc(b.name)} preview"></iframe>`;
+ else if(b.live)frame.innerHTML=`<div class="wait-msg"><h3>No preview link yet</h3><p>${esc(b.name)} is at ${esc(stageName(b))}. The preview opens here once the build logs its preview link.</p></div>`;
  else if(lvl(b)>=4.15)frame.innerHTML=mockSite(b);
  else frame.innerHTML=`<div class="wait-msg"><h3>Not built yet</h3><p>${esc(b.name)} is at ${esc(stageName(b))}. The preview shows up here once Forge starts building it.</p></div>`;
  rev.hidden=false;$('#rv-x').focus()}
@@ -701,15 +704,15 @@ $('#grab').addEventListener('click',e=>{const o=document.body.classList.toggle('
 
 /* ---------- side panel ---------- */
 const stageName=b=>b.state==='done'?'Live':b.state==='reject'||b.state==='gone'?'Not a fit':b.state==='hop'?'Live':b.fix?'Fixing notes':b.state==='wait'?'Needs you':b.st>=ST.length?'Shipping':ST[b.st].k==='review'?'In line for you':ST[b.st].name;
-const age=b=>{const m=Math.max(0,(b.done_at??sim)-b.t0);const h=Math.floor(m/60);return `${h}h ${String(Math.floor(m%60)).padStart(2,'0')}m of 48h`};
+const age=b=>{const m=b.live?Math.max(0,(Date.now()-b.startedAt)/60000):Math.max(0,(b.done_at??sim)-b.t0);const h=Math.floor(m/60);return `${h}h ${String(Math.floor(m%60)).padStart(2,'0')}m of 48h`};
 let lastHTML={};
 function setHTML(id,html){if(lastHTML[id]!==html){$(id).innerHTML=html;lastHTML[id]=html}}
 const mq=()=>team&&team.mateoQueue||[];
 function render(force){if(force)lastHTML={};
  const live=builds.filter(b=>!['done','gone','reject','hop'].includes(b.state));const needs=builds.filter(b=>b.state==='wait');
- $('#clock').textContent=clockStr(sim)+(speed?'':' · paused');
+ $('#clock').textContent=liveMode?'Live':clockStr(sim)+(speed?'':' · paused');
  setHTML('#stats',`<div style="grid-column:1/-1;padding:0;background:none"><button class="btn pri wide" data-act="board">Open the site board</button></div><div><b>${live.length}</b><span>Building</span></div><div class="${needs.length+mq().length?'hot':''}"><b>${needs.length+mq().length}</b><span>Need you</span></div><div><b>${shipped}</b><span>Live this week</span></div>`);
- const q=mq();setHTML('#needs',(needs.length?`<h2><span>Needs your OK</span><em>${needs.length}</em></h2>`+needs.map(b=>`<div class="card need-card"><h3>${esc(b.name)}</h3><div class="meta">${esc(b.niche)} · ${b.pages} ${b.pages>1?'pages':'page'} · Lighthouse ${b.lh}</div><div class="acts"><button class="btn pri" data-act="ok" data-id="${b.id}">Approve</button><button class="btn ghost" data-act="back" data-id="${b.id}">Send back</button><button class="btn ghost" data-act="open" data-id="${b.id}">Open site</button></div></div>`).join(''):'')+(q.length?`<h2><span>Agent team needs you</span><em>${q.length}</em></h2>`+q.map(t=>`<div class="card need-card"><h3>${esc(t.title)}</h3><div class="meta">${esc(String(t.category||'').replace(/_/g,' '))}${t.unblocks?` · unblocks ${+t.unblocks}`:''}</div></div>`).join(''):''));
+ const q=mq();setHTML('#needs',(needs.length?`<h2><span>Needs your OK</span><em>${needs.length}</em></h2>`+needs.map(b=>`<div class="card need-card"><h3>${esc(b.name)}</h3><div class="meta">${esc(b.niche)} · ${b.live?esc(ST[Math.min(b.st,ST.length-1)].name):`${b.pages} ${b.pages>1?'pages':'page'} · Lighthouse ${b.lh}`}</div><div class="acts">${b.live?'':`<button class="btn pri" data-act="ok" data-id="${b.id}">Approve</button><button class="btn ghost" data-act="back" data-id="${b.id}">Send back</button>`}<button class="btn ghost" data-act="open" data-id="${b.id}">Open site</button></div>${b.live?`<p>${esc(b.note||"Answer in the build's thread.")}</p>`:''}</div>`).join(''):'')+(q.length?`<h2><span>Agent team needs you</span><em>${q.length}</em></h2>`+q.map(t=>`<div class="card need-card"><h3>${esc(t.title)}</h3><div class="meta">${esc(String(t.category||'').replace(/_/g,' '))}${t.unblocks?` · unblocks ${+t.unblocks}`:''}</div></div>`).join(''):''));
 
  let d='';
  if(selA!==null&&team){const a=AG[selA],st=a.st||{};d=`<h2><span>Agent</span></h2><div class="card"><button class="x" data-act="close" aria-label="Close">×</button><h3>${esc(a.name)}</h3><div class="meta">${esc(a.role)} · ${teamLive?'live feed':'sample data'}</div><p>${esc(st.state||'idle')}${st.taskTitle?`: <b>${esc(st.taskTitle)}</b>`:''}</p><div class="meta">${+st.doneThisRun||0} done this run</div></div>`}
@@ -717,7 +720,7 @@ function render(force){if(force)lastHTML={};
   d=`<h2><span>Following</span></h2><div class="card"><button class="x" data-act="close" aria-label="Stop following">×</button><h3>${esc(b.name)}</h3><div class="meta">${esc(b.niche)}, Miami · ${esc(b.domain)}</div><div class="meta">${age(b)}</div>
   <ol class="steps">${ST.map((s,i)=>`<li class="${b.state==='gone'||b.state==='reject'?(i===0?'now':''):i<cur?'done':i===cur?'now':''}">${esc(s.name)}${i===cur&&b.state==='work'?` · ${Math.round(Math.min(1,b.p)*100)}%`:''}</li>`).join('')}</ol>
   ${b.state==='wait'?`<div class="acts"><button class="btn pri" data-act="ok" data-id="${b.id}">Approve</button><button class="btn ghost" data-act="back" data-id="${b.id}">Send back</button></div>`:''}
-  <div class="acts"><button class="btn sec" data-act="open" data-id="${b.id}">Open site</button></div><ul class="log">${mine.map(l=>`<li><time>${hhmm(l.at)}</time>${esc(l.text)}</li>`).join('')}</ul></div>`}else selB=null}
+  <div class="acts"><button class="btn sec" data-act="open" data-id="${b.id}">Open site</button></div><ul class="log">${mine.map(l=>`<li><time>${tLog(l)}</time>${esc(l.text)}</li>`).join('')}</ul></div>`}else selB=null}
  else if(selS!==null){const s=ST[selS];const occ=occupant(s.i);
   d=`<h2><span>Station</span></h2><div class="card"><button class="x" data-act="close" aria-label="Close">×</button><h3>${esc(s.name)}</h3><div class="meta">${s.agent==='You'?'You':esc(s.agent)+' · '+esc(s.phase)}</div><p>${esc(s.does)}</p>
   <p>${occ?`${occ.state==='wait'?'Waiting':'Working on'}: <b>${esc(occ.name)}</b>${occ.state==='work'?` · ${Math.round(Math.min(1,occ.p)*100)}%`:''}`:'Idle'}</p>
@@ -730,7 +733,7 @@ function render(force){if(force)lastHTML={};
 }
 function row(b){const L_=Math.min(8,lvl(b));const chip=b.state==='wait'?'o':b.state==='done'?'d':'';
  return `<button class="row${selB===b.id?' sel':''}" data-act="sel" data-id="${b.id}"><span class="l1"><b>${esc(b.name)}</b><span class="chip ${chip}">${esc(stageName(b))}</span></span><span class="l2"><span>${esc(b.niche)}</span><span>${b.state==='done'?'Shipped':age(b)}</span></span><span class="bar"><i style="width:${(L_/8*100).toFixed(1)}%"></i></span></button>`}
-function renderTicker(){$('#ticker').innerHTML=logs.slice(0,5).map(l=>`<li><time>${hhmm(l.at)}</time>${esc(l.text)}</li>`).join('')}
+function renderTicker(){$('#ticker').innerHTML=logs.slice(0,5).map(l=>`<li><time>${tLog(l)}</time>${esc(l.text)}</li>`).join('')}
 $('#side').addEventListener('click',e=>{const el=e.target.closest('[data-act]');if(!el)return;const id=+el.dataset.id,a=el.dataset.act;
  if(a==='ok')approve(byId(id));else if(a==='back'){openSite(id);$('#rv-note').hidden=false;$('#rv-txt').focus()}else if(a==='sel')selectBuild(id);else if(a==='open')openSite(id);else if(a==='board')openBoard();else if(a==='close'){selB=null;selS=null;selA=null;focus=null;render(true)}});
 
@@ -758,14 +761,26 @@ $('#home').addEventListener('click',goHome);
 
 /* ---------- live hook: real build events can drive the floor ---------- */
 // factory.ingest({id:'job_123', name:'Coral Way Plumbing', niche:'Plumber', color:'#1F4FA3', stage:'build', status:'started'|'done'|'waiting'|'rejected', note:'…'})
-window.factory={ingest(ev){let b=builds.find(x=>x.ext===ev.id);
- if(!b){b=spawn({ext:ev.id,live:true,reject:false});if(ev.name)b.name=String(ev.name);if(ev.niche)b.niche=String(ev.niche);if(/^#[0-9a-f]{6}$/i.test(ev.color||''))b.color=ev.color;b.domain=slug(b.name)+'.com';b.key=-1;builds.push(b)}
- const i=ST.findIndex(s=>s.k===ev.stage);if(i<0)return;
- if(ev.status==='started'){b.st=i;b.state=b.state==='work'&&b.st===i?'work':'move';b.p=.5}
- else if(ev.status==='done'){b.st=i;b.state='work';b.dur=1;b.p=1;b.live=false}
- else if(ev.status==='waiting'){b.st=6;b.state='move'}
- else if(ev.status==='rejected'){b.st=0;b.reject=true;b.state='work';b.dur=1;b.p=1;b.live=false}
- if(ev.note)log(b,`${b.name}: ${String(ev.note)}`);render(true)}};
+function goLive(){if(liveMode)return;liveMode=true;
+ for(const b of builds.slice()){if(b.live)continue;if(b.obj){scene.remove(b.obj);const k=pickables.indexOf(b.obj);if(k>=0)pickables.splice(k,1)}builds.splice(builds.indexOf(b),1)}
+ shelfItems.length=0;shipped=0;rejected=0;ST.forEach(s=>{s.done=0;s.mins=0});
+ $('.note').textContent='Live builds from the site builder. Tap a site, a station or the site board. The windows follow your local time.';
+ log(null,'Live feed connected. Showing real builds.');render(true)}
+function ingestBuild(fb){if(!fb||typeof fb.id!=='string')return;const i=ST.findIndex(s=>s.k===fb.stage);if(i<0)return;
+ const key=[fb.stage,fb.status,fb.updatedAt].join('|');let b=builds.find(x=>x.ext===fb.id);if(b&&b.lastKey===key)return;
+ let fresh=false;if(!b){b=spawn({ext:fb.id,live:true,reject:false});b.drop=.7;builds.push(b);b.st=0;fresh=true}
+ b.lastKey=key;b.name=String(fb.name||fb.id);b.niche=String(fb.niche||'');if(/^#[0-9a-f]{6}$/i.test(fb.color||''))b.color=fb.color;
+ b.domain=fb.previewUrl?String(fb.previewUrl).replace(/^https:\/\//,'').split('/')[0]:slug(b.name)+'.com';b.previewUrl=/^https:\/\//.test(fb.previewUrl||'')?fb.previewUrl:'';
+ b.startedAt=Date.parse(fb.startedAt)||Date.now();b.liveStatus=fb.status;b.fix=false;b.key=-1;
+ if(fb.status==='rejected'){if(b.state!=='reject'&&b.state!=='gone'){b.state='reject';b.h=0;b.from=b.obj.position.clone();rejected++}}
+ else if(fb.status==='done'){if(i===ST.length-1){if(!['hop','done'].includes(b.state)){b.st=ST.length;b.state='move';shipped++}}else{b.st=i+1;b.state='move';b.bump=.35}ST[i].done++}
+ else{if(b.st!==i||!['work','wait'].includes(b.state)){b.st=i;b.state='move'}else b.state=fb.status==='waiting'?'wait':'work';b.p=fb.status==='waiting'?1:.5}
+ if(fresh&&b.state==='move'&&b.st<ST.length){const q=builds.filter(x=>x!==b&&x.st===b.st&&x.live&&x.state!=='gone').length;b.s=Math.max(0,ST[b.st].s-1.9*q);if(q===0){b.state=b.liveStatus==='waiting'?'wait':'work';b.p=b.state==='wait'?1:(b.liveStatus==='done'?0:.5)}}
+ b.note=fb.note?String(fb.note):'';if(fb.note)log(b,`${b.name}: ${String(fb.note)}`);else log(b,`${b.name}: ${ST[i].name} ${fb.status}.`)}
+async function pollBuilds(){try{const r=await fetch('/api/builds',{cache:'no-store'});if(!r.ok)return;const f=await r.json();
+ if(f.schema!=='sitefetch.builds.status/v1'||!Array.isArray(f.builds)||!f.builds.length)return;goLive();f.builds.slice().reverse().forEach(ingestBuild);render(true)}catch(e){}}
+pollBuilds();setInterval(pollBuilds,30000);
+window.factory={ingest:ingestBuild};
 
 /* ---------- loop ---------- */
 const clk=new THREE.Clock();let t=0,ui=0,skyT=0;drawSky();updBoard();
