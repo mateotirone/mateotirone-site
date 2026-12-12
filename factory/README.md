@@ -4,11 +4,17 @@ A 3D factory floor where Sitefetch client sites ride a conveyor through the webs
 (Discover, Research, Art direction, Plan, Build, Polish, your review, Launch). Robot agents work each
 station, Penny wanders the floor, and sites waiting for review can be approved or sent back.
 
-Right now it runs on sample builds and a timer. It's one static file (`public/index.html`, Three.js from jsDelivr).
+Site builds run on sample data and a timer for now. The **agent team corner** (Chief, Researcher, Builder, Reviewer,
+Scribe) reads the live autopilot status feed through `/api/status` and falls back to sample data when it can't.
+
+- `public/index.html`: the whole page (Three.js from jsDelivr).
+- `worker.js`: serves the page and proxies the feed (issue labelled `autopilot-status` in sitefetch-crm,
+  schema `sitefetch.autopilot.status/v1`, see `agents/STATUS-FEED.md` there) with ETag caching. The token stays server-side.
 
 ## Deploy (Cloudflare, zone mateotirone.com)
 
-1. `cd factory && npx wrangler deploy` (needs a Cloudflare login or an API token with Workers Scripts:Edit
+1. `cd factory && npx wrangler secret put GITHUB_STATUS_TOKEN` (fine-grained token: only sitefetch-crm, Issues read-only),
+   then `npx wrangler deploy` (needs a Cloudflare login or an API token with Workers Scripts:Edit
    and Zone DNS:Edit on mateotirone.com). The `custom_domain` route creates the `app` DNS record itself.
 2. **Lock it before sharing the link.** In Cloudflare Zero Trust > Access > Applications, add a
    self-hosted app for `app.mateotirone.com` with one Allow policy: Mateo's email, one-time PIN or Google login.

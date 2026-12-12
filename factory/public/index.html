@@ -157,7 +157,7 @@ controls.enableDamping=true;controls.maxPolarAngle=1.22;controls.minPolarAngle=.
 const HOME=new THREE.Vector3(-3,0,0.5);
 const VIEW=new THREE.Vector3(.2,1.05,1).normalize();
 let homeDist=80;
-function resize(){const w=host.clientWidth,h=host.clientHeight;renderer.setSize(w,h);camera.aspect=w/h;camera.updateProjectionMatrix();const ph=w<760;HOME.set(-3,0,ph?-9:.5);homeDist=ph?Math.min(130,88*Math.max(1,1/camera.aspect)):Math.min(150,82*Math.max(1,1.45/camera.aspect))}
+function resize(){const w=host.clientWidth,h=host.clientHeight;renderer.setSize(w,h);camera.aspect=w/h;camera.updateProjectionMatrix();const ph=w<760;HOME.set(ph?0:5,0,ph?-9:1.5);homeDist=ph?Math.min(140,96*Math.max(1,1/camera.aspect)):Math.min(170,96*Math.max(1,1.45/camera.aspect))}
 resize();controls.target.copy(HOME);camera.position.copy(HOME).addScaledVector(VIEW,homeDist);
 new ResizeObserver(resize).observe(host);
 
@@ -187,7 +187,7 @@ const ground=new THREE.Mesh(new THREE.PlaneGeometry(600,600),new THREE.MeshBasic
 const shade=new THREE.Mesh(new THREE.PlaneGeometry(600,600),new THREE.ShadowMaterial({opacity:.2}));shade.rotation.x=-Math.PI/2;shade.position.y=.01;shade.receiveShadow=true;scene.add(shade);
 // painted floor border
 const paint=new THREE.MeshBasicMaterial({color:BLACK});
-[[-2,-16.5,72,.35],[-2,14,72,.35],[-38,-1.25,.35,31],[34,-1.25,.35,31]].forEach(([x,z,w,d])=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,d),paint);m.rotation.x=-Math.PI/2;m.position.set(x,.02,z);scene.add(m)});
+[[-1,-16.5,74,.35],[-1,14,74,.35],[-38,-1.25,.35,31],[36,-1.25,.35,31]].forEach(([x,z,w,d])=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,d),paint);m.rotation.x=-Math.PI/2;m.position.set(x,.02,z);scene.add(m)});
 // painted floor name
 {const {ctx,t}=canvasTex(1024,128);ctx.fillStyle='#111';ctx.font=`800 92px ${FONT}`;ctx.textBaseline='middle';ctx.fillText('Build floor 1',8,68);
  const m=new THREE.Mesh(new THREE.PlaneGeometry(24,3),new THREE.MeshBasicMaterial({map:t,transparent:true}));m.rotation.x=-Math.PI/2;m.position.set(-24,.03,12);scene.add(m);
@@ -460,22 +460,58 @@ function updLabels(){ST.forEach(s=>{const occ=occupant(s.i);const need=s.k==='re
  extra.forEach(e=>{e.el.textContent=e.live?`Live this week: ${shipped}`:e.t==='Not a fit'?`Not a fit: ${rejected}`:e.t;place(e.el,e.p)});
  let n=0;for(const b of builds){if(!b.obj||b.state==='done'||b.state==='gone')continue;const need=b.state==='wait';if(!(need||selB===b.id))continue;const el=tagEl(n++);el.className='tag'+(need?' need':'');el.textContent=need?'Needs you':b.name;place(el,tmp.copy(b.obj.position).setY(b.obj.position.y+1.9))}
  if(selB){const b=byId(selB);if(b&&b.state==='done'){const el=tagEl(n++);el.className='tag';el.textContent=b.name;place(el,tmp.copy(b.obj.position).setY(1.9))}}
- for(let i=n;i<tagPool.length;i++)tagPool[i].style.display='none'}
+ for(let i=n;i<tagPool.length;i++)tagPool[i].style.display='none';
+ AG.forEach(a=>place(a.el,a.lp));teamTag.textContent=team&&team.state==='paused'?'Agent team: paused by you':teamLive?'Agent team, live':'Agent team (sample)';place(teamTag,teamTagP)}
 const occupant=i=>builds.find(b=>b.st===i&&(b.state==='work'||b.state==='wait'));
 const byId=id=>builds.find(b=>b.id===id);
+
+/* ---------- agent team corner (live autopilot status feed) ---------- */
+const AG=[['chief','Chief','Plans each run'],['researcher','Researcher','Digs up facts and options'],['builder','Builder','Writes code, docs and copy'],['reviewer','Reviewer','Checks every PR before merge'],['scribe','Scribe','Keeps notes and the dashboard']].map(([id,name,role],i)=>({id,name,role,i,x:30.5,z:-11+i*5.4}));
+let team=null,teamLive=false,selA=null;const seenEv=new Set();
+{mk(B(7,.06,27),new THREE.MeshBasicMaterial({color:0xE84A12}),scene,{x:30.5,y:.03,z:-.2,o:0,shadow:false});
+ AG.forEach(a=>{const g=new THREE.Group();g.position.set(a.x,0,a.z);scene.add(g);
+  mk(B(2.4,.12,1.2),W_,g,{x:-.9,y:.9});[[-2,-.5],[.2,-.5],[-2,.5],[.2,.5]].forEach(([x,z])=>mk(B(.1,.85,.1),W_,g,{x,y:.43,z,o:.03}));
+  const mon=mk(B(.1,.6,.9),K_,g,{x:-1.7,y:1.35,o:.04});const sm=new THREE.MeshBasicMaterial({color:0x2a2a2a});const sp=new THREE.Mesh(new THREE.PlaneGeometry(.8,.5),sm);sp.position.x=.056;sp.rotation.y=Math.PI/2;mon.add(sp);
+  const lm=new THREE.MeshBasicMaterial({color:0x777777});const l=new THREE.Mesh(Sp(.18,12,10),lm);l.position.set(.1,1.15,-.45);outline(l,.04);g.add(l);
+  const bot=makeBot();bot.g.position.set(.9,0,0);bot.g.rotation.y=-Math.PI/2;g.add(bot.g);
+  g.userData.pick={type:'ag',i:a.i};pickables.push(g);a.g=g;a.bot=bot;a.scr=sm;a.lamp=lm;
+  const el=document.createElement('button');el.className='lab';el.addEventListener('click',()=>selectAgent(a.i));labWrap.appendChild(el);a.el=el;a.lp=new THREE.Vector3(a.x,3.3,a.z)})}
+const teamTag=document.createElement('div');teamTag.className='tag';labWrap.appendChild(teamTag);const teamTagP=new THREE.Vector3(30.5,4.6,-15);
+const EVT={run_started:'run started',task_started:'started',task_done:'finished',task_failed:'failed',task_held:'held',decided:'decided',pr_opened:'opened a PR',review_passed:'passed review',review_failed:'failed review',merged:'merged',escalated:'needs you',run_finished:'run finished'};
+const agName=id=>(AG.find(a=>a.id===id)||{name:id||'Team'}).name;
+function applyFeed(f,live){team=f;teamLive=live;
+ const titles={};(f.thisRun||[]).forEach(t=>titles[t.id]=t.title);(f.mateoQueue||[]).forEach(t=>titles[t.id]=t.title);
+ const fresh=(f.events||[]).filter(e=>{const k=[e.at,e.type,e.agent,e.taskId].join('|');if(seenEv.has(k))return false;seenEv.add(k);return true});
+ fresh.slice(-6).forEach(e=>log(null,`${agName(e.agent)} ${EVT[e.type]||String(e.type).replace(/_/g,' ')}${e.taskId?`: ${titles[e.taskId]||e.taskId}`:''}`));
+ AG.forEach(a=>{const st=(f.agents||[]).find(x=>x.id===a.id)||{state:'idle'};a.st=st;
+  a.el.className='lab'+(st.state==='working'?' on':'')+(st.state==='blocked'?' need':'')+(selA===a.i?' sel':'');
+  const task=st.taskTitle?String(st.taskTitle):'';a.el.innerHTML=`<b>${esc(a.name)}</b><span><i></i>${esc(st.state||'idle')}${task?' · '+esc(task.length>24?task.slice(0,23)+'…':task):''}</span>`});
+ render(true)}
+const SAMPLE_TASKS=['Write the offer page copy','Merge the thin-prospect gate','Find 20 Miami groomers','Review PR 14','Update the dashboard','Draft the outreach email','Check Lighthouse on preview 3'];
+function sampleFeed(){const st=['working','working','idle','waiting','working','idle'];const ag=AG.map(a=>{const s_=pick(st);return {id:a.id,name:a.name,state:s_,taskTitle:s_==='idle'?undefined:pick(SAMPLE_TASKS),doneThisRun:rand(0,3)}});
+ const busy=ag.find(a=>a.state==='working');
+ const f={schema:'sitefetch.autopilot.status/v1',generatedAt:new Date().toISOString(),runId:'sample',state:'running',agents:ag,queue:{},thisRun:[],
+  mateoQueue:[{id:'s1',title:'Approve the outreach domain purchase',category:'spend',unblocks:4},{id:'s2',title:'Merge the thin-prospect gate',category:'live_change',unblocks:6}],
+  events:busy?[{at:new Date().toISOString(),agent:busy.id,type:'task_started',taskId:'s-'+busy.taskTitle}]:[]};f.thisRun=ag.filter(a=>a.taskTitle).map(a=>({id:'s-'+a.taskTitle,title:a.taskTitle,agent:a.id,status:a.state}));return f}
+async function pollFeed(){try{const r=await fetch('/api/status',{cache:'no-store'});if(!r.ok)throw 0;const f=await r.json();if(f.schema!=='sitefetch.autopilot.status/v1')throw 0;applyFeed(f,true)}catch(e){if(!teamLive)applyFeed(sampleFeed(),false)}}
+pollFeed();setInterval(pollFeed,30000);
+function selectAgent(i){selA=i;selB=null;selS=null;focus=new THREE.Vector3(AG[i].x-2,0,AG[i].z);wantDist=Math.min(36,homeDist);if(team)applyFeed(team,teamLive);render(true)}
 
 /* ---------- side panel ---------- */
 const stageName=b=>b.state==='done'?'Live':b.state==='reject'||b.state==='gone'?'Not a fit':b.state==='hop'?'Live':b.fix?'Fixing notes':b.state==='wait'?'Needs you':b.st>=ST.length?'Shipping':ST[b.st].k==='review'?'In line for you':ST[b.st].name;
 const age=b=>{const m=Math.max(0,(b.done_at??sim)-b.t0);const h=Math.floor(m/60);return `${h}h ${String(Math.floor(m%60)).padStart(2,'0')}m of 48h`};
 let lastHTML={};
 function setHTML(id,html){if(lastHTML[id]!==html){$(id).innerHTML=html;lastHTML[id]=html}}
+const mq=()=>team&&team.mateoQueue||[];
 function render(force){if(force)lastHTML={};
  const live=builds.filter(b=>!['done','gone','reject','hop'].includes(b.state));const needs=builds.filter(b=>b.state==='wait');
  $('#clock').textContent=clockStr(sim)+(speed?'':' · paused');
- setHTML('#stats',`<div><b>${live.length}</b><span>Building</span></div><div class="${needs.length?'hot':''}"><b>${needs.length}</b><span>Need you</span></div><div><b>${shipped}</b><span>Live this week</span></div>`);
- setHTML('#needs',needs.length?`<h2><span>Needs your OK</span><em>${needs.length}</em></h2>`+needs.map(b=>`<div class="card need-card"><h3>${esc(b.name)}</h3><div class="meta">${esc(b.niche)} · ${b.pages} ${b.pages>1?'pages':'page'} · Lighthouse ${b.lh}</div><div class="acts"><button class="btn sec" data-act="ok" data-id="${b.id}">Approve</button><button class="btn ghost" data-act="back" data-id="${b.id}" style="background:#e9e9e9;color:#111">Send back</button><button class="btn ghost" data-act="sel" data-id="${b.id}" style="background:transparent;color:#111;text-decoration:underline">Look</button></div></div>`).join(''):'');
+ setHTML('#stats',`<div><b>${live.length}</b><span>Building</span></div><div class="${needs.length+mq().length?'hot':''}"><b>${needs.length+mq().length}</b><span>Need you</span></div><div><b>${shipped}</b><span>Live this week</span></div>`);
+ const q=mq();setHTML('#needs',(needs.length?`<h2><span>Needs your OK</span><em>${needs.length}</em></h2>`+needs.map(b=>`<div class="card need-card"><h3>${esc(b.name)}</h3><div class="meta">${esc(b.niche)} · ${b.pages} ${b.pages>1?'pages':'page'} · Lighthouse ${b.lh}</div><div class="acts"><button class="btn sec" data-act="ok" data-id="${b.id}">Approve</button><button class="btn ghost" data-act="back" data-id="${b.id}" style="background:#e9e9e9;color:#111">Send back</button><button class="btn ghost" data-act="sel" data-id="${b.id}" style="background:transparent;color:#111;text-decoration:underline">Look</button></div></div>`).join(''):'')+(q.length?`<h2><span>Agent team needs you</span><em>${q.length}</em></h2>`+q.map(t=>`<div class="card need-card"><h3>${esc(t.title)}</h3><div class="meta">${esc(String(t.category||'').replace(/_/g,' '))}${t.unblocks?` · unblocks ${+t.unblocks}`:''}</div></div>`).join(''):''));
+
  let d='';
- if(selB){const b=byId(selB);if(b){const cur=b.state==='done'||b.state==='hop'?ST.length:b.st;const mine=logs.filter(l=>l.id===b.id).slice(0,6);
+ if(selA!==null&&team){const a=AG[selA],st=a.st||{};d=`<h2><span>Agent</span></h2><div class="card"><button class="x" data-act="close" aria-label="Close">×</button><h3>${esc(a.name)}</h3><div class="meta">${esc(a.role)} · ${teamLive?'live feed':'sample data'}</div><p>${esc(st.state||'idle')}${st.taskTitle?`: <b>${esc(st.taskTitle)}</b>`:''}</p><div class="meta">${+st.doneThisRun||0} done this run</div></div>`}
+ else if(selB){const b=byId(selB);if(b){const cur=b.state==='done'||b.state==='hop'?ST.length:b.st;const mine=logs.filter(l=>l.id===b.id).slice(0,6);
   d=`<h2><span>Following</span></h2><div class="card"><button class="x" data-act="close" aria-label="Stop following">×</button><h3>${esc(b.name)}</h3><div class="meta">${esc(b.niche)}, Miami · ${esc(b.domain)}</div><div class="meta">${age(b)}</div>
   <ol class="steps">${ST.map((s,i)=>`<li class="${b.state==='gone'||b.state==='reject'?(i===0?'now':''):i<cur?'done':i===cur?'now':''}">${esc(s.name)}${i===cur&&b.state==='work'?` · ${Math.round(Math.min(1,b.p)*100)}%`:''}</li>`).join('')}</ol>
   ${b.state==='wait'?`<div class="acts"><button class="btn pri" data-act="ok" data-id="${b.id}">Approve</button><button class="btn ghost" data-act="back" data-id="${b.id}">Send back</button></div>`:''}
@@ -494,22 +530,22 @@ function row(b){const L_=Math.min(8,lvl(b));const chip=b.state==='wait'?'o':b.st
  return `<button class="row${selB===b.id?' sel':''}" data-act="sel" data-id="${b.id}"><span class="l1"><b>${esc(b.name)}</b><span class="chip ${chip}">${esc(stageName(b))}</span></span><span class="l2"><span>${esc(b.niche)}</span><span>${b.state==='done'?'Shipped':age(b)}</span></span><span class="bar"><i style="width:${(L_/8*100).toFixed(1)}%"></i></span></button>`}
 function renderTicker(){$('#ticker').innerHTML=logs.slice(0,5).map(l=>`<li><time>${hhmm(l.at)}</time>${esc(l.text)}</li>`).join('')}
 $('#side').addEventListener('click',e=>{const el=e.target.closest('[data-act]');if(!el)return;const id=+el.dataset.id,a=el.dataset.act;
- if(a==='ok')approve(byId(id));else if(a==='back')sendBack(byId(id));else if(a==='sel')selectBuild(id);else if(a==='close'){selB=null;selS=null;focus=null;render(true)}});
+ if(a==='ok')approve(byId(id));else if(a==='back')sendBack(byId(id));else if(a==='sel')selectBuild(id);else if(a==='close'){selB=null;selS=null;selA=null;focus=null;render(true)}});
 
 /* ---------- selection, camera focus ---------- */
 let focus=null,wantDist=null;
-function selectBuild(id){selB=id;selS=null;wantDist=Math.min(46,homeDist);render(true)}
-function selectStation(i){selS=i;selB=null;focus=new THREE.Vector3(ST[i].x,0,ST[i].row?4:-7);wantDist=Math.min(42,homeDist);render(true)}
-function goHome(){selB=null;selS=null;focus=HOME.clone();wantDist=homeDist;render(true)}
+function selectBuild(id){selB=id;selS=null;selA=null;wantDist=Math.min(46,homeDist);render(true)}
+function selectStation(i){selS=i;selB=null;selA=null;focus=new THREE.Vector3(ST[i].x,0,ST[i].row?4:-7);wantDist=Math.min(42,homeDist);render(true)}
+function goHome(){selB=null;selS=null;selA=null;focus=HOME.clone();wantDist=homeDist;render(true)}
 controls.addEventListener('start',()=>{wantDist=null;if(!selB)focus=null});
 const ray=new THREE.Raycaster(),ndc=new THREE.Vector2();let down=null;
 function hit(e){const r=renderer.domElement.getBoundingClientRect();ndc.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(ndc,camera);
  const h=ray.intersectObjects(pickables,true)[0];if(!h)return null;let o=h.object;while(o&&!o.userData.pick)o=o.parent;return o?o.userData.pick:null}
 renderer.domElement.addEventListener('pointerdown',e=>{down=[e.clientX,e.clientY]});
 renderer.domElement.addEventListener('pointerup',e=>{if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>6)return;const p=hit(e);
- if(!p)return;if(p.type==='b')selectBuild(p.id);else if(p.type==='st')selectStation(p.i);else if(p.type==='penny'){log(null,pick(['Penny checked the floor. All good.','Penny sat on the review desk again.','Penny wants a treat, not a site.','Penny inspected a pallet. Approved.']));pen.route=[];pen.sit=true;pen.wait=3}});
+ if(!p)return;if(p.type==='b')selectBuild(p.id);else if(p.type==='st')selectStation(p.i);else if(p.type==='ag')selectAgent(p.i);else if(p.type==='penny'){log(null,pick(['Penny checked the floor. All good.','Penny sat on the review desk again.','Penny wants a treat, not a site.','Penny inspected a pallet. Approved.']));pen.route=[];pen.sit=true;pen.wait=3}});
 let hovT=0;renderer.domElement.addEventListener('pointermove',e=>{const n=performance.now();if(n-hovT<120)return;hovT=n;renderer.domElement.style.cursor=hit(e)?'pointer':''});
-addEventListener('keydown',e=>{if(e.key==='Escape'){selB=null;selS=null;focus=null;render(true)}});
+addEventListener('keydown',e=>{if(e.key==='Escape'){selB=null;selS=null;selA=null;focus=null;render(true)}});
 
 /* ---------- top controls ---------- */
 function setSpeed(v){speed=v;document.querySelectorAll('[data-speed]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.speed===v)));render(true)}
@@ -539,6 +575,9 @@ function loop(){const dt=Math.min(.05,clk.getDelta());t+=dt;
   const bot=s.bot;if(bot){const ph=t*(on?7:1.6)+s.i;bot.g.position.y=on&&!RM?Math.abs(Math.sin(ph))*.08:0;bot.arms[0].rotation.x=on?Math.sin(ph)*.9-.6:Math.sin(ph)*.08;bot.arms[1].rotation.x=on?-Math.sin(ph)*.9-.6:-Math.sin(ph)*.08;
    const tx=occ&&occ.obj?occ.obj.position.x-bot.g.position.x:0;const tz=occ&&occ.obj?occ.obj.position.z-bot.g.position.z:(s.row?1:-1);bot.head.rotation.y+=(Math.atan2(tx,tz)-bot.head.rotation.y)*Math.min(1,dt*4);
    bot.eyes.forEach(e=>e.scale.y=(Math.sin(t*.9+s.i*2)>.985)?.15:1)}}
+ AG.forEach(a=>{const st=(a.st&&a.st.state)||'idle',on=st==='working'&&team&&team.state!=='paused',b=a.bot,ph=t*(on?6:1.4)+a.i*1.3;
+  b.arms[0].rotation.x=on?Math.sin(ph)*.7-.9:-.1;b.arms[1].rotation.x=on?-Math.sin(ph)*.7-.9:-.1;b.head.rotation.x=st==='paused'||(team&&team.state==='paused')?.35:0;b.head.rotation.y=on?Math.sin(t*1.3+a.i)*.2:Math.sin(t*.4+a.i)*.4;
+  a.scr.color.setHex(on?((Math.floor(t*3+a.i)%3)?ORANGE:WHITE):st==='waiting'?0x555555:0x2a2a2a);a.lamp.color.setHex(st==='working'?ORANGE:st==='blocked'?(Math.floor(t*3)%2?WHITE:ORANGE):st==='waiting'?WHITE:0x777777)});
  penStep(dt,t);updSlats();
  if(selB){const b=byId(selB);if(b&&b.obj)focus=tmp.copy(b.obj.position).setY(0).clone()}
  if(focus){const d=focus.clone().sub(controls.target).multiplyScalar(Math.min(1,dt*4));controls.target.add(d);camera.position.add(d)}
