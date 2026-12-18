@@ -1,0 +1,1203 @@
+{
+ "schema": "sitefetch.process/v1",
+ "asOf": "2026-12-18",
+ "note": "Real figures from the repos and run logs, as of the date above. Every number says where it came from. Zero means nothing has happened yet, not missing data. Edit this file (or let the agents regenerate it) as the business changes.",
+ "budget": {
+  "monthlyCapUsd": 0,
+  "rule": "No paid spend until the first client signs (Mateo, Dec 8). Everything runs inside free tiers.",
+  "billedThisMonthUsd": 0,
+  "listPriceUsedUsd": 4.41,
+  "listPriceNote": "What the Google calls so far would cost without the free monthly allowance: MEG test run $1.25, Goldfish end-to-end run $2.03, Miami house cleaning batch $1.13.",
+  "aiCostNote": "AI usage isn't metered yet. Agents run on Mateo's Claude plan, so there's no per-call bill. Per-agent OpenRouter keys with credit limits come later."
+ },
+ "funnel": [
+  {
+   "label": "Places looked at",
+   "value": 112,
+   "src": "Miami house cleaning batch, Dec 15"
+  },
+  {
+   "label": "No website",
+   "value": 16,
+   "src": "same batch"
+  },
+  {
+   "label": "Passed the gate",
+   "value": 4,
+   "src": "15+ reviews, 3+ owner photos"
+  },
+  {
+   "label": "Previews built",
+   "value": 1,
+   "src": "Goldfish (blocked at 1c)"
+  },
+  {
+   "label": "Emails sent",
+   "value": 0,
+   "src": "sending not switched on"
+  },
+  {
+   "label": "Replies",
+   "value": 0,
+   "src": "inbox not built"
+  },
+  {
+   "label": "Paid",
+   "value": 0,
+   "src": "Stripe in test mode"
+  },
+  {
+   "label": "Live sites",
+   "value": 0,
+   "src": "no launches yet"
+  }
+ ],
+ "connectors": {
+  "places": {
+   "name": "Google Places API",
+   "kind": "Paid API, free monthly allowance per SKU",
+   "pricing": "Text Search $35, Place Details $25, Photos $7 per 1,000 calls (list price)",
+   "billed": 0,
+   "budget": "Must stay inside the free allowance",
+   "key": "GOOGLE_PLACES_API_KEY in the cloud environment"
+  },
+  "claude": {
+   "name": "Claude (agents and builders)",
+   "kind": "AI model",
+   "pricing": "Mateo's Claude plan, no per-call bill",
+   "billed": 0,
+   "budget": "Not metered yet",
+   "key": "Claude Code sessions"
+  },
+  "github": {
+   "name": "GitHub",
+   "kind": "Code, PRs, live status feeds",
+   "pricing": "Free (private repos)",
+   "billed": 0,
+   "budget": "Free",
+   "key": "Repos sitefetch, sitefetch-crm, mateotirone-site"
+  },
+  "openverse": {
+   "name": "Openverse",
+   "kind": "Stock photos (CC0 only)",
+   "pricing": "Free",
+   "billed": 0,
+   "budget": "Free",
+   "key": "scripts/stock/stock_photos.py"
+  },
+  "lighthouse": {
+   "name": "Lighthouse + Playwright",
+   "kind": "Speed, accessibility and screenshots",
+   "pricing": "Free, runs in the cloud container",
+   "billed": 0,
+   "budget": "Free",
+   "key": "Phase 0, 1, 3 and 4 checks"
+  },
+  "cfpages": {
+   "name": "Cloudflare Pages",
+   "kind": "Hosting for previews and live sites",
+   "pricing": "Free plan: 500 builds a month, unlimited bandwidth",
+   "billed": 0,
+   "budget": "Free",
+   "key": "Needs project sitefetch-previews + an API token (Mateo)"
+  },
+  "cfworkers": {
+   "name": "Cloudflare Workers",
+   "kind": "Small server code (this floor, webhooks)",
+   "pricing": "Free plan: 100,000 requests a day",
+   "billed": 0,
+   "budget": "Free",
+   "key": "Not deployed yet"
+  },
+  "r2": {
+   "name": "Cloudflare R2",
+   "kind": "Private storage for client photo uploads",
+   "pricing": "Free: 10 GB stored, 1M writes, 10M reads a month",
+   "billed": 0,
+   "budget": "Free",
+   "key": "Bucket sitefetch-client-photos (Mateo creates it)"
+  },
+  "supabase": {
+   "name": "Supabase",
+   "kind": "The one shared database (leads, builds, clients)",
+   "pricing": "Free plan",
+   "billed": 0,
+   "budget": "Free",
+   "key": "Needs the SQL run + write-secret hash (Mateo)"
+  },
+  "stripe": {
+   "name": "Stripe",
+   "kind": "Checkout and subscriptions",
+   "pricing": "2.9% + 30¢ per successful US card charge, no monthly fee",
+   "billed": 0,
+   "budget": "Fees only come out of real payments",
+   "key": "Test mode only"
+  },
+  "email": {
+   "name": "Outreach email",
+   "kind": "Cold email from a separate outreach domain",
+   "pricing": "Domain about $10 a year, mailboxes and sender to be picked",
+   "billed": 0,
+   "budget": "Waits for the first client (money is a hard stop)",
+   "key": "Not set up"
+  },
+  "mailbox": {
+   "name": "Postal address (CAN-SPAM)",
+   "kind": "Required in every cold email",
+   "pricing": "PO box or virtual mailbox, about $10 to $20 a month",
+   "billed": 0,
+   "budget": "Mateo's decision O1",
+   "key": "Not set up"
+  },
+  "dataforseo": {
+   "name": "DataForSEO",
+   "kind": "Real keyword volumes",
+   "pricing": "$50 minimum deposit",
+   "billed": 0,
+   "budget": "On hold until the first client",
+   "key": "Estimated volumes used instead"
+  },
+  "twilio": {
+   "name": "Twilio",
+   "kind": "The one company phone number",
+   "pricing": "About $1.15 a month per number plus usage",
+   "billed": 0,
+   "budget": "Not bought",
+   "key": "Lead texts to owners later"
+  }
+ },
+ "departments": [
+  {
+   "id": "leads",
+   "name": "Lead finder",
+   "blurb": "Finds local businesses with no website that are good enough to pitch."
+  },
+  {
+   "id": "build",
+   "name": "Build line",
+   "blurb": "Turns a Google Maps link into a finished preview site, phase by phase."
+  },
+  {
+   "id": "outreach",
+   "name": "Outreach and inbox",
+   "blurb": "Gets the free preview in front of the owner and handles the replies."
+  },
+  {
+   "id": "clients",
+   "name": "Clients",
+   "blurb": "Claim, pay, send photos, approve, launch, then monthly care."
+  },
+  {
+   "id": "learn",
+   "name": "Learning lab",
+   "blurb": "Remembers everything so every site gets better than the last."
+  },
+  {
+   "id": "team",
+   "name": "Agent team",
+   "blurb": "Five agents work the task list three times a day and only bring you hard stops."
+  }
+ ],
+ "steps": [
+  {
+   "id": "prospect",
+   "dept": "leads",
+   "name": "Find prospects",
+   "agent": "Hound",
+   "status": "test",
+   "what": "Searches Google Maps for one niche in one city on a grid, and keeps businesses that have no website.",
+   "moving": "Batch house-cleaning / Miami: 112 places looked at, 16 with no website.",
+   "how": [
+    {
+     "c": "places",
+     "use": "Text Search on a 15-point grid plus city queries",
+     "units": "34 calls this batch",
+     "list": 1.13
+    }
+   ],
+   "metrics": [
+    {
+     "label": "Places looked at",
+     "value": "112"
+    },
+    {
+     "label": "No website",
+     "value": "16"
+    },
+    {
+     "label": "Cost per qualified lead",
+     "value": "$0.28 list, $0 billed"
+    }
+   ],
+   "blockers": [
+    "Only 4 qualified leads in Miami house cleaning: needs more niches and cities"
+   ],
+   "files": [
+    "scripts/prospecting/prospect.py",
+    "skill batch-prospecting"
+   ],
+   "prs": [
+    "sitefetch-crm #19"
+   ],
+   "demo": {
+    "moving": "3 batches running: groomers Miami, plumbers Fort Lauderdale, cleaners Orlando.",
+    "metrics": [
+     {
+      "label": "Places looked at",
+      "value": "1,240"
+     },
+     {
+      "label": "No website",
+      "value": "188"
+     }
+    ]
+   }
+  },
+  {
+   "id": "gate",
+   "dept": "leads",
+   "name": "Qualify gate",
+   "agent": "Hound",
+   "status": "test",
+   "what": "Keeps only businesses with 15+ Google reviews, 3+ usable owner photos, open, and no website.",
+   "moving": "4 passed, 4 to recheck later, 8 too thin.",
+   "how": [
+    {
+     "c": "places",
+     "use": "Place Details for reviews and status, Photos to grade owner photos",
+     "units": "3 Details + 8 Photos (Goldfish run)",
+     "list": 0.13
+    }
+   ],
+   "metrics": [
+    {
+     "label": "Passed",
+     "value": "4 of 16"
+    },
+    {
+     "label": "Recheck later",
+     "value": "4"
+    },
+    {
+     "label": "Rule set",
+     "value": "Mateo, Dec 8"
+    }
+   ],
+   "blockers": [
+    "Places shows only 5 reviews per business, so review-based signatures are thin"
+   ],
+   "files": [
+    "website-phase-0-discover step 2b"
+   ],
+   "prs": [
+    "sitefetch-crm #6"
+   ],
+   "demo": {
+    "moving": "41 passed this week, 63 rechecking."
+   }
+  },
+  {
+   "id": "discover",
+   "dept": "build",
+   "name": "Discover",
+   "phase": "Phase 0",
+   "agent": "Scout",
+   "status": "live",
+   "what": "Reads everything public about the business: listing, reviews, competitors, brand colours, facts.",
+   "moving": "",
+   "how": [
+    {
+     "c": "places",
+     "use": "Details + Photos for this site, competitors go to the shared library",
+     "units": "about 11 calls a site",
+     "list": 0.1
+    },
+    {
+     "c": "lighthouse",
+     "use": "Screenshots competitors",
+     "units": "7 to 12 pages a site"
+    },
+    {
+     "c": "claude",
+     "use": "Reads and writes the discovery file"
+    }
+   ],
+   "metrics": [
+    {
+     "label": "Time per site",
+     "value": "about 12 min"
+    },
+    {
+     "label": "Google cost per site",
+     "value": "$0.08 to $0.10 list"
+    }
+   ],
+   "files": [
+    "website-phase-0-discover"
+   ],
+   "prs": []
+  },
+  {
+   "id": "research",
+   "dept": "build",
+   "name": "Research",
+   "phase": "Phase 1",
+   "agent": "Sage",
+   "status": "live",
+   "what": "Local SEO, keywords and competitors. Reuses the city library so it doesn't redo work.",
+   "moving": "",
+   "how": [
+    {
+     "c": "claude",
+     "use": "Writes 01-research.md"
+    },
+    {
+     "c": "dataforseo",
+     "use": "Would give real keyword volumes",
+     "units": "on hold, estimates used"
+    }
+   ],
+   "metrics": [
+    {
+     "label": "Time per site",
+     "value": "about 2 min"
+    }
+   ],
+   "files": [
+    "website-phase-1-seo"
+   ],
+   "prs": []
+  },
+  {
+   "id": "art",
+   "dept": "build",
+   "name": "Art direction",
+   "phase": "Phase 1b",
+   "agent": "Iris",
+   "status": "live",
+   "what": "Moodboard, one signature idea and the photo plan, so the site looks made by a design team.",
+   "moving": "",
+   "how": [
+    {
+     "c": "claude",
+     "use": "Writes 01b-art-direction.md"
+    },
+    {
+     "c": "lighthouse",
+     "use": "Shoots reference sites"
+    },
+    {
+     "c": "openverse",
+     "use": "CC0 stock photos when the owner has none"
+    }
+   ],
+   "metrics": [
+    {
+     "label": "Time per site",
+     "value": "about 4 min"
+    }
+   ],
+   "files": [
+    "website-art-direction"
+   ],
+   "prs": []
+  },
+  {
+   "id": "check",
+   "dept": "build",
+   "name": "Design check",
+   "phase": "Phase 1c",
+   "agent": "Judge",
+   "status": "live",
+   "what": "A fresh reviewer scores the art direction against its sources. Two fails stop the site and ask you.",
+   "moving": "",
+   "how": [
+    {
+     "c": "claude",
+     "use": "Separate reviewer that sees only the brief, sources and screenshots",
+     "units": "about 136k tokens a round"
+    }
+   ],
+   "metrics": [
+    {
+     "label": "Pass mark",
+     "value": "4 of 5"
+    },
+    {
+     "label": "Goldfish",
+     "value": "3.0, then 3.6 (stopped)"
+    }
+   ],
+   "files": [
+    "website-art-direction check"
+   ],
+   "prs": [
+    "sitefetch-crm #15"
+   ]
+  },
+  {
+   "id": "plan",
+   "dept": "build",
+   "name": "Plan",
+   "phase": "Phase 2",
+   "agent": "Atlas",
+   "status": "live",
+   "what": "Site map, page layouts and the design system.",
+   "moving": "",
+   "how": [
+    {
+     "c": "claude",
+     "use": "Writes 02-plan.md"
+    }
+   ],
+   "metrics": [
+    {
+     "label": "Time per site",
+     "value": "about 2 min"
+    }
+   ],
+   "files": [
+    "website-phase-2-plan"
+   ],
+   "prs": []
+  },
+  {
+   "id": "build",
+   "dept": "build",
+   "name": "Build",
+   "phase": "Phase 3",
+   "agent": "Forge",
+   "status": "live",
+   "what": "Builds every page, writes the copy, runs the tests.",
+   "moving": "",
+   "how": [
+    {
+     "c": "claude",
+     "use": "Writes the Astro site"
+    },
+    {
+     "c": "lighthouse",
+     "use": "Speed and accessibility checks"
+    }
+   ],
+   "metrics": [
+    {
+     "label": "Goldfish",
+     "value": "Lighthouse 100 / 100 / 100"
+    },
+    {
+     "label": "Time per site",
+     "value": "about 9 min"
+    }
+   ],
+   "files": [
+    "website-phase-3-build"
+   ],
+   "prs": []
+  },
+  {
+   "id": "polish",
+   "dept": "build",
+   "name": "Polish",
+   "phase": "Phase 4A + 4b",
+   "agent": "Gloss",
+   "status": "live",
+   "what": "Motion, mobile feel, worst-case data, then a side-by-side review against the moodboard.",
+   "moving": "",
+   "how": [
+    {
+     "c": "claude",
+     "use": "Polish + a fresh 4b reviewer"
+    },
+    {
+     "c": "lighthouse",
+     "use": "Phone and desktop screenshots"
+    }
+   ],
+   "metrics": [],
+   "files": [
+    "website-phase-4-launch",
+    "website-art-direction review"
+   ],
+   "prs": []
+  },
+  {
+   "id": "review",
+   "dept": "build",
+   "name": "Your review",
+   "phase": "Spot check",
+   "agent": "You",
+   "status": "live",
+   "what": "Finished previews wait here for your OK. Two failed design checks also land here.",
+   "moving": "",
+   "how": [],
+   "metrics": [],
+   "files": [],
+   "prs": []
+  },
+  {
+   "id": "preview",
+   "dept": "build",
+   "name": "Publish preview",
+   "phase": "Preview host",
+   "agent": "Dispatch",
+   "status": "built",
+   "what": "Puts the preview at preview.usesitefetch.com/<name>-<code>/, hidden from Google.",
+   "moving": "",
+   "how": [
+    {
+     "c": "cfpages",
+     "use": "One static project holds every preview",
+     "units": "0 deploys so far"
+    }
+   ],
+   "metrics": [
+    {
+     "label": "Previews hosted",
+     "value": "0"
+    }
+   ],
+   "blockers": [
+    "Cloudflare Pages project sitefetch-previews and an API token (you)"
+   ],
+   "files": [
+    "scripts/previews/publish.mjs"
+   ],
+   "prs": [
+    "sitefetch-crm #19"
+   ]
+  },
+  {
+   "id": "draft",
+   "dept": "outreach",
+   "name": "Write the email",
+   "agent": "Quill",
+   "status": "built",
+   "what": "Writes one short cold email per preview, with the CAN-SPAM block. It never sends.",
+   "moving": "1 sample draft (Goldfish). The 4 Miami leads have no site yet.",
+   "how": [
+    {
+     "c": "claude",
+     "use": "Writes the draft from the preview and reviews"
+    }
+   ],
+   "metrics": [
+    {
+     "label": "Drafts",
+     "value": "1 sample"
+    },
+    {
+     "label": "Leads with a public email",
+     "value": "0 of 4"
+    }
+   ],
+   "blockers": [
+    "Businesses with no website rarely publish an email"
+   ],
+   "files": [
+    "scripts/outreach/draft.mjs"
+   ],
+   "prs": [
+    "sitefetch-crm #19",
+    "sitefetch-crm #22"
+   ],
+   "demo": {
+    "moving": "38 drafts waiting for the daily cap.",
+    "metrics": [
+     {
+      "label": "Drafts",
+      "value": "38"
+     }
+    ]
+   }
+  },
+  {
+   "id": "send",
+   "dept": "outreach",
+   "name": "Send",
+   "agent": "Quill",
+   "status": "planned",
+   "what": "Sends from the outreach domain, skips opt-outs, keeps a daily cap, logs every email.",
+   "moving": "Nothing sent. Not built on purpose until you approve the copy and a first test batch.",
+   "how": [
+    {
+     "c": "email",
+     "use": "Separate domain with real mailboxes"
+    },
+    {
+     "c": "mailbox",
+     "use": "Postal address in every email"
+    },
+    {
+     "c": "supabase",
+     "use": "Logs every send and opt-out"
+    }
+   ],
+   "metrics": [
+    {
+     "label": "Sent",
+     "value": "0"
+    },
+    {
+     "label": "Bounced",
+     "value": "0"
+    },
+    {
+     "label": "Opt-outs",
+     "value": "0"
+    },
+    {
+     "label": "Daily cap",
+     "value": "not set"
+    }
+   ],
+   "blockers": [
+    "Postal address (decision O1)",
+    "Outreach domain and mailboxes (decision O2)",
+    "Your OK on the copy"
+   ],
+   "files": [
+    "docs/outreach/outreach-plan.md"
+   ],
+   "prs": [],
+   "demo": {
+    "moving": "25 sent today of a 30 cap.",
+    "metrics": [
+     {
+      "label": "Sent",
+      "value": "412"
+     },
+     {
+      "label": "Bounced",
+      "value": "9 (2%)"
+     },
+     {
+      "label": "Opt-outs",
+      "value": "6"
+     },
+     {
+      "label": "Daily cap",
+      "value": "30"
+     }
+    ]
+   }
+  },
+  {
+   "id": "inbox",
+   "dept": "outreach",
+   "name": "Replies and conversations",
+   "agent": "Echo",
+   "status": "planned",
+   "what": "Reads replies, answers simple questions, sends the claim link, hands anything unusual to you.",
+   "moving": "No conversations yet.",
+   "how": [
+    {
+     "c": "email",
+     "use": "Reads the outreach inbox"
+    },
+    {
+     "c": "claude",
+     "use": "Drafts answers from the FAQ and pricing"
+    },
+    {
+     "c": "supabase",
+     "use": "Keeps every thread"
+    }
+   ],
+   "metrics": [
+    {
+     "label": "Opened",
+     "value": "0"
+    },
+    {
+     "label": "Replied",
+     "value": "0"
+    },
+    {
+     "label": "Open conversations",
+     "value": "0"
+    },
+    {
+     "label": "Messages back and forth",
+     "value": "0"
+    },
+    {
+     "label": "Handed to you",
+     "value": "0"
+    }
+   ],
+   "files": [],
+   "prs": [],
+   "demo": {
+    "moving": "7 open conversations, 2 waiting on you.",
+    "metrics": [
+     {
+      "label": "Opened",
+      "value": "188 (46%)"
+     },
+     {
+      "label": "Replied",
+      "value": "23 (5.6%)"
+     },
+     {
+      "label": "Open conversations",
+      "value": "7"
+     },
+     {
+      "label": "Messages back and forth",
+      "value": "61"
+     },
+     {
+      "label": "Handed to you",
+      "value": "2"
+     }
+    ]
+   }
+  },
+  {
+   "id": "claim",
+   "dept": "clients",
+   "name": "Claim and pay",
+   "agent": "Till",
+   "status": "test",
+   "what": "The preview's Claim button opens the claim page, then Stripe checkout.",
+   "moving": "Test payments only.",
+   "how": [
+    {
+     "c": "stripe",
+     "use": "Checkout + webhook, test mode",
+     "units": "0 real charges"
+    },
+    {
+     "c": "supabase",
+     "use": "Saves the claim"
+    }
+   ],
+   "metrics": [
+    {
+     "label": "Claims",
+     "value": "0"
+    },
+    {
+     "label": "Paid",
+     "value": "0"
+    },
+    {
+     "label": "Revenue",
+     "value": "$0"
+    }
+   ],
+   "blockers": [
+    "Stripe test account + webhook set-up (you)"
+   ],
+   "files": [
+    "/claim page"
+   ],
+   "prs": [
+    "sitefetch #9",
+    "sitefetch #15"
+   ],
+   "demo": {
+    "moving": "2 checkouts today.",
+    "metrics": [
+     {
+      "label": "Claims",
+      "value": "9"
+     },
+     {
+      "label": "Paid",
+      "value": "6"
+     },
+     {
+      "label": "Revenue",
+      "value": "$1,574 setup + $472/mo"
+     }
+    ]
+   }
+  },
+  {
+   "id": "intake",
+   "dept": "clients",
+   "name": "Intake and photos",
+   "agent": "Till",
+   "status": "built",
+   "what": "After payment the owner uploads real photos and answers the ask-the-owner list.",
+   "moving": "No uploads yet.",
+   "how": [
+    {
+     "c": "r2",
+     "use": "Private bucket for photo uploads, 4-photo cap per send"
+    }
+   ],
+   "metrics": [
+    {
+     "label": "Photo uploads",
+     "value": "0"
+    }
+   ],
+   "blockers": [
+    "Create R2 bucket sitefetch-client-photos (you)"
+   ],
+   "files": [
+    "/photos page"
+   ],
+   "prs": [
+    "sitefetch #9"
+   ]
+  },
+  {
+   "id": "approve",
+   "dept": "clients",
+   "name": "Client approval",
+   "agent": "Till",
+   "status": "planned",
+   "what": "The owner approves the finished site or asks for changes, from a link we email.",
+   "moving": "",
+   "how": [
+    {
+     "c": "supabase",
+     "use": "Stores approvals and change requests"
+    }
+   ],
+   "metrics": [
+    {
+     "label": "Waiting on owners",
+     "value": "0"
+    }
+   ],
+   "blockers": [
+    "Approval page and email not built yet"
+   ],
+   "files": [],
+   "prs": []
+  },
+  {
+   "id": "launch",
+   "dept": "clients",
+   "name": "Launch",
+   "agent": "Dispatch",
+   "status": "built",
+   "what": "Checks the payment and approval, builds the live site and deploys it. Your yes before every deploy.",
+   "moving": "",
+   "how": [
+    {
+     "c": "cfpages",
+     "use": "One Pages project per client site"
+    },
+    {
+     "c": "github",
+     "use": "Launch record per site"
+    }
+   ],
+   "metrics": [
+    {
+     "label": "Live sites",
+     "value": "0"
+    }
+   ],
+   "blockers": [
+    "Client domains and DNS stay with you"
+   ],
+   "files": [
+    "scripts/launch/launch.mjs"
+   ],
+   "prs": [
+    "sitefetch-crm #19"
+   ]
+  },
+  {
+   "id": "care",
+   "dept": "clients",
+   "name": "Reports and care",
+   "agent": "Echo",
+   "status": "planned",
+   "what": "Monthly (or weekly) emailed reports, small edits, review requests, Google profile upkeep.",
+   "moving": "",
+   "how": [
+    {
+     "c": "email",
+     "use": "Report emails"
+    },
+    {
+     "c": "twilio",
+     "use": "Lead texts to owners"
+    }
+   ],
+   "metrics": [
+    {
+     "label": "Clients",
+     "value": "0"
+    },
+    {
+     "label": "Monthly revenue",
+     "value": "$0"
+    }
+   ],
+   "files": [
+    "plan phase 17"
+   ],
+   "prs": []
+  },
+  {
+   "id": "library",
+   "dept": "learn",
+   "name": "Research library",
+   "agent": "Scribe",
+   "status": "live",
+   "what": "Niche and city research saved once and reused by every site, topped up as it ages.",
+   "moving": "house-cleaning / miami-fl: 8 modules at v1.",
+   "how": [
+    {
+     "c": "github",
+     "use": "Markdown modules in docs/research"
+    },
+    {
+     "c": "places",
+     "use": "Competitor sets go here, not per site"
+    }
+   ],
+   "metrics": [
+    {
+     "label": "Modules",
+     "value": "8"
+    },
+    {
+     "label": "Niches",
+     "value": "1"
+    },
+    {
+     "label": "Cities",
+     "value": "1"
+    },
+    {
+     "label": "Reused by Goldfish",
+     "value": "4 modules"
+    }
+   ],
+   "files": [
+    "docs/research"
+   ],
+   "prs": [
+    "sitefetch-crm #10"
+   ]
+  },
+  {
+   "id": "analytics",
+   "dept": "learn",
+   "name": "Weekly analytics",
+   "agent": "Scribe",
+   "status": "planned",
+   "what": "Saves every site's traffic, calls and form leads every week, forever.",
+   "moving": "",
+   "how": [
+    {
+     "c": "supabase",
+     "use": "snapshots_weekly"
+    },
+    {
+     "c": "r2",
+     "use": "Raw archive"
+    }
+   ],
+   "metrics": [
+    {
+     "label": "Sites tracked",
+     "value": "0"
+    }
+   ],
+   "files": [
+    "learning/learning-engine.md"
+   ],
+   "prs": []
+  },
+  {
+   "id": "changes",
+   "dept": "learn",
+   "name": "Change log",
+   "agent": "Scribe",
+   "status": "planned",
+   "what": "Every change, even a full stop, logged with why and what happened after.",
+   "moving": "",
+   "how": [
+    {
+     "c": "supabase",
+     "use": "change_log, append only"
+    }
+   ],
+   "metrics": [
+    {
+     "label": "Changes logged",
+     "value": "0"
+    }
+   ],
+   "files": [
+    "learning/learning-engine.md"
+   ],
+   "prs": []
+  },
+  {
+   "id": "models",
+   "dept": "learn",
+   "name": "Learning models",
+   "agent": "Scribe",
+   "status": "planned",
+   "what": "Compares what worked across sites. Real statistics start at about 100 live sites. No custom model training.",
+   "moving": "",
+   "how": [
+    {
+     "c": "claude",
+     "use": "Reads the condensed history before every build"
+    }
+   ],
+   "metrics": [
+    {
+     "label": "Sites needed to start",
+     "value": "about 100"
+    },
+    {
+     "label": "Sites so far",
+     "value": "0"
+    }
+   ],
+   "files": [
+    "learning/learning-engine.md"
+   ],
+   "prs": []
+  }
+ ],
+ "sites": [
+  {
+   "key": "goldfish",
+   "name": "Goldfish Cleaning Services",
+   "niche": "House cleaner",
+   "city": "Aventura",
+   "color": "#173A9B",
+   "stage": "check",
+   "status": "waiting",
+   "note": "Design check failed twice (3.0, 3.6). Your call: rework with the fallback signature.",
+   "src": "sites/goldfish/index.html",
+   "thumb": "sites/goldfish/thumb.jpg",
+   "label": "Real run, Dec 15"
+  },
+  {
+   "key": "meg",
+   "name": "MEG Cleaning Co.",
+   "niche": "House cleaner",
+   "city": "Edgewater",
+   "color": "#6B3FA0",
+   "stage": "art",
+   "status": "waiting",
+   "note": "Test run. Signature rests on one review: owner must confirm.",
+   "src": "sites/meg/index.html",
+   "thumb": "sites/meg/thumb.jpg",
+   "label": "Test run, Dec 8"
+  }
+ ],
+ "queue": [
+  {
+   "name": "Miami Cleaner Uppers",
+   "niche": "House cleaner",
+   "stage": "gate"
+  },
+  {
+   "name": "D&D Service Cleaning Service Pro",
+   "niche": "House cleaner",
+   "stage": "gate"
+  },
+  {
+   "name": "Diamond White Glove Cleaning",
+   "niche": "House cleaner",
+   "stage": "gate"
+  },
+  {
+   "name": "Fresh House Cleaning Services Hollywood",
+   "niche": "House cleaner",
+   "stage": "gate"
+  }
+ ],
+ "team": {
+  "schema": "sitefetch.autopilot.status/v1",
+  "generatedAt": "2026-12-18T12:41:22.519Z",
+  "runId": "20261218T1241",
+  "state": "idle",
+  "agents": [
+   {
+    "id": "chief",
+    "name": "Chief",
+    "state": "idle",
+    "doneThisRun": 0
+   },
+   {
+    "id": "researcher",
+    "name": "Researcher",
+    "state": "idle",
+    "doneThisRun": 0
+   },
+   {
+    "id": "builder",
+    "name": "Builder",
+    "state": "idle",
+    "doneThisRun": 0
+   },
+   {
+    "id": "reviewer",
+    "name": "Reviewer",
+    "state": "idle",
+    "doneThisRun": 0
+   },
+   {
+    "id": "scribe",
+    "name": "Scribe",
+    "state": "idle",
+    "doneThisRun": 0
+   }
+  ],
+  "thisRun": [],
+  "mateoQueue": [
+   {
+    "id": "sf-audit-1",
+    "title": "Merge the thin-prospect gate (PR 6)",
+    "category": "live_change",
+    "unblocks": 6
+   },
+   {
+    "id": "sf-audit-11",
+    "title": "Merge the Phase 0 scripts (PR 11) and add Lighthouse to setup",
+    "category": "live_change",
+    "unblocks": 5
+   },
+   {
+    "id": "sf-audit-3",
+    "title": "Merge the local business voice skill (PR 9)",
+    "category": "live_change",
+    "unblocks": 2
+   },
+   {
+    "id": "sf-audit-4",
+    "title": "Merge the impeccable lockdown (PR 5)",
+    "category": "live_change",
+    "unblocks": 1
+   },
+   {
+    "id": "sf-auto-20261216T0040-1",
+    "title": "Fix the A to Z builder change so outreach is email only (CRM PR 19)",
+    "category": "destructive",
+    "unblocks": 0
+   },
+   {
+    "id": "sf-auto-20261217T1841-1",
+    "title": "Merge two fixes that passed review into the A to Z changes (CRM PR 22, website PR 15)",
+    "category": "live_change",
+    "unblocks": 0
+   },
+   {
+    "id": "sf-audit-5",
+    "title": "Approve the Florida registry fix",
+    "category": "live_change",
+    "unblocks": 0
+   }
+  ],
+  "events": [],
+  "note": "Snapshot of the autopilot status feed (sitefetch-crm issue 12) from the Dec 18 7:40 ET run. Asks already done since then are removed. The deployed floor reads the live feed instead."
+ }
+}

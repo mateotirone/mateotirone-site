@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<!-- PROTOTYPE, throwaway. Phase 2 test of 02-plan.md for MEG Cleaning Co. Not production code, not shown to the owner.
+     Names, update promise and quotes all need the owner's OK (02-plan.md Open questions 1, 2, 8).
+     Fonts load from Google Fonts here only for speed of prototyping; the real build self-hosts them. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PROTOTYPE · House &amp; Condo Cleaning in Edgewater, Miami · MEG</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#FBF9FE;--panel:#F2EDFC;--card:#FFFFFF;--sunk:#EDE9F4;--line:#E0DCE7;--line2:#C0BBC9;
+  --text:#181320;--text2:#3F3B46;--muted:#65616B;--accent:#6B3FA0;--on-accent:#FFFFFF;--hover:#5A2D8D;
+  --radius-min:4px;--radius-card:16px;--card-pad:8px;
+  --frame-radius:28px;--frame-pad:12px;--frame-border:1px;
+  --shadow:0 1px 2px rgb(24 19 32/.06),0 8px 24px rgb(24 19 32/.08);
+  --serif:"Newsreader",Georgia,serif;--sans:"Manrope",system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--text);font:400 17px/1.6 var(--sans);-webkit-font-smoothing:antialiased}
+a{color:inherit}
+img{display:block;max-width:100%}
+.wrap{max-width:1200px;margin:0 auto;padding:0 24px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 24px;border-radius:999px;font:600 15px var(--sans);text-decoration:none;transition:background .2s,color .2s}
+.btn-fill{background:var(--accent);color:var(--on-accent)}.btn-fill:hover{background:var(--hover)}
+.btn-line{border:1.5px solid var(--accent);color:var(--accent)}.btn-line:hover{background:var(--accent);color:#fff}
+.btn-white{border:1.5px solid #fff;color:#fff}.btn-white:hover{background:#fff;color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+
+/* header (Faena borrowing: spaced small-caps serif wordmark, outlined button) */
+header{padding:18px 0}
+header .wrap{display:flex;align-items:center;gap:28px}
+.mark{font:500 15px var(--serif);letter-spacing:.24em;text-transform:uppercase;text-decoration:none}
+.mark i{font-style:italic;letter-spacing:.08em;text-transform:none;color:var(--accent);font-size:17px}
+nav{display:flex;gap:22px;margin-left:auto;font-size:14px;color:var(--text2)}
+nav a{text-decoration:none}nav a:hover{color:var(--accent)}
+.tel{font-size:14px;font-weight:600;text-decoration:none;font-variant-numeric:tabular-nums}
+
+/* hero */
+.hero{position:relative;padding:56px 0 0}
+.hero .wrap{display:grid;grid-template-columns:1.15fr .85fr;gap:48px;align-items:end}
+h1 .kick{display:block;font:500 13px var(--serif);letter-spacing:.18em;text-transform:uppercase;color:var(--accent);margin-bottom:20px}
+h1 .big{display:block;font:500 clamp(40px,6vw,76px)/1.02 var(--serif);letter-spacing:-.01em;max-width:11ch}
+.sub{margin:24px 0 32px;max-width:38ch;color:var(--text2);font-size:18px}
+.actions{display:flex;gap:20px;align-items:center;flex-wrap:wrap;padding-bottom:120px}
+.actions a.txt{font-size:15px;color:var(--text2)}
+/* update stack: phone-width frame; the card's corner radius follows the frame (nested radius rule) */
+.stack{position:relative;z-index:2;margin-bottom:-96px;justify-self:end;width:min(360px,100%);
+  background:var(--panel);border:var(--frame-border) solid var(--line);border-radius:var(--frame-radius);padding:var(--frame-pad);display:grid;gap:10px}
+.upd{background:var(--card);border-radius:max(var(--radius-min),calc(var(--frame-radius) - var(--frame-pad) - var(--frame-border)));
+  padding:var(--card-pad);box-shadow:var(--shadow);opacity:0;transform:translateY(12px);animation:settle .3s cubic-bezier(.2,.7,.2,1) forwards}
+.upd:nth-child(2){animation-delay:.3s}.upd:nth-child(3){animation-delay:.6s}
+@keyframes settle{to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.upd{animation:none;opacity:1;transform:none}}
+.upd img{width:100%;height:auto;aspect-ratio:5/4;object-fit:cover;border-radius:max(var(--radius-min),calc(15px - var(--card-pad)))}
+.upd .meta{display:flex;gap:8px;align-items:baseline;padding:8px 6px 4px;font-size:13px;letter-spacing:.02em;font-variant-numeric:tabular-nums}
+.upd .meta b{font-weight:600}.upd .meta span{color:var(--muted)}
+.upd.textonly .meta{padding:10px 8px}
+/* violet band the stack overlaps (break 1) + fact strip (Safer Choice borrowing) */
+.band{background:var(--accent);color:#fff}
+.facts{padding:20px 0}
+.facts ul{list-style:none;padding:0;display:flex;gap:32px;flex-wrap:wrap;font-size:15px;max-width:60%}
+.facts li{display:flex;gap:8px;align-items:center}
+.facts svg{width:18px;height:18px;stroke:#fff;fill:none;stroke-width:1.5}
+
+/* services as updates (echo 1) */
+section{padding:clamp(64px,10vw,128px) 0}
+h2{font:500 clamp(28px,3.4vw,44px)/1.1 var(--serif);margin-bottom:32px}
+.svc{display:grid;grid-template-columns:1fr 1fr 1fr;grid-template-rows:auto auto;gap:20px}
+.svc .upd{animation:none;opacity:1;transform:none;border-radius:var(--radius-card)}
+.svc .upd img{border-radius:max(var(--radius-min),calc(var(--radius-card) - var(--card-pad)))}
+.svc .upd:first-child{grid-row:span 2}.svc .upd:first-child img{aspect-ratio:4/5;height:calc(100% - 64px)}
+.svc .upd img{aspect-ratio:4/3}
+.svc p.line{padding:0 6px 6px;color:var(--text2);font-size:15px}
+.ask{margin-top:24px;color:var(--text2)}
+
+/* room band */
+.room{padding:0}.room .wrap{position:relative}
+.room img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:var(--radius-card)}
+.room .cap{position:absolute;left:44px;bottom:20px;background:var(--card);padding:6px 12px;border-radius:999px;font-size:13px}
+
+/* reviews as replies (echo 2) + poster stat (break 2) */
+.rev .wrap{display:grid;grid-template-columns:.9fr 1.1fr;gap:56px;align-items:center}
+.poster{font:400 clamp(96px,12vw,168px)/.9 var(--serif);color:var(--accent)}
+.rev small{display:block;margin-top:12px;font-size:15px;color:var(--text2)}
+.thread{background:var(--panel);border-radius:var(--frame-radius);padding:var(--frame-pad);display:grid;gap:10px}
+.thread .upd{animation:none;opacity:1;transform:none}
+.reply{margin-left:28px;background:var(--card);border-radius:max(var(--radius-min),calc(var(--frame-radius) - var(--frame-pad)));padding:14px 18px;font-size:16px}
+.reply b{display:block;font-size:13px;font-weight:600;color:var(--muted);margin-bottom:2px}
+
+/* closing band (echo 3) */
+.close{padding:72px 0}.close .wrap{display:flex;justify-content:space-between;align-items:center;gap:24px;flex-wrap:wrap}
+.close p{font:500 clamp(28px,3.6vw,46px)/1.1 var(--serif);max-width:18ch}
+footer{padding:32px 0;font-size:14px;color:var(--muted)}
+.proto{position:fixed;right:12px;bottom:12px;z-index:9;background:#181320;color:#fff;font:600 11px var(--sans);letter-spacing:.08em;padding:6px 10px;border-radius:999px}
+
+@media (max-width:1023px){
+  nav{display:none}
+  .hero .wrap{grid-template-columns:1fr;gap:28px}
+  .actions{padding-bottom:0}
+  .stack{justify-self:start;margin-bottom:-72px}
+  .stack .upd:nth-child(3){display:none}
+  .facts{padding-top:92px}.facts ul{max-width:none;gap:10px 24px}
+  .svc{grid-template-columns:1fr 1fr}.svc .upd:first-child{grid-row:auto;grid-column:span 2}.svc .upd:first-child img{aspect-ratio:4/3;height:auto}
+  .rev .wrap{grid-template-columns:1fr;gap:28px}
+  .room .cap{left:36px}
+}
+@media (max-width:560px){
+  .wrap{padding:0 18px}
+  header .tel{display:none}header .btn{margin-left:auto;min-height:40px;padding:0 16px}
+  .svc{grid-template-columns:1fr}.svc .upd:first-child{grid-column:auto}
+  .actions .btn{width:100%}
+}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <a class="mark" href="#">MEG <i>Cleaning Co.</i></a>
+  <nav><a href="#services">Services</a><a href="#reviews">Reviews</a><a href="#area">Area</a><a href="#faq">FAQ</a><a href="#" lang="es">ES</a></nav>
+  <a class="tel" href="tel:+17869650246">(786) 965-0246</a>
+  <a class="btn btn-line" href="#book">Book a clean</a>
+</div></header>
+
+<main>
+<div class="hero"><div class="wrap">
+  <div>
+    <h1><span class="kick">House and condo cleaning in Edgewater, Miami</span><span class="big">Your place, done while you’re out.</span></h1>
+    <p class="sub">Book a clean, head out, and get an update with photos when each room is done.</p>
+    <div class="actions"><a class="btn btn-fill" href="#book">Book a clean</a><a class="txt" href="sms:+17869650246">or text (786) 965-0246</a></div>
+  </div>
+  <div class="stack" aria-label="Example updates from a clean">
+    <article class="upd"><img src="photos/03.jpg" alt="Finished bathroom with glass shower and freestanding tub" width="1200" height="904" fetchpriority="high"><p class="meta"><b>2:14 PM</b> Bathroom done <span>· Carolina</span></p></article>
+    <article class="upd"><img src="photos/02.jpg" alt="Made bed by a high-rise window" width="904" height="1200" loading="lazy" style="object-position:50% 60%"><p class="meta"><b>2:51 PM</b> Bedroom <span>· Carolina</span></p></article>
+    <article class="upd textonly"><p class="meta"><b>3:20 PM</b> All done. Lock’s set. <span>· Carolina</span></p></article>
+  </div>
+</div></div>
+<div class="band facts"><div class="wrap"><ul>
+  <li><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>8 AM to 8 PM, every day</li>
+  <li><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>Edgewater and Downtown</li>
+  <li><svg viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg>5.0 on Google (29)</li>
+</ul></div></div>
+
+<section id="services"><div class="wrap">
+  <h2>What gets done</h2>
+  <div class="svc">
+    <article class="upd"><img src="photos/06.jpg" alt="Lit mirror over a double vanity" loading="lazy"><p class="meta"><b>Bathrooms</b></p><p class="line">Tub, toilet, glass and mirrors, spotless.</p></article>
+    <article class="upd"><img src="photos/09.jpg" alt="Bathroom with walk-in shower" loading="lazy"><p class="meta"><b>Kitchen</b> <span>(photo placeholder)</span></p><p class="line">Counters cleared, organised and wiped.</p></article>
+    <article class="upd"><img src="photos/07.jpg" alt="Bedroom with city view" loading="lazy"><p class="meta"><b>Bedrooms</b></p><p class="line">Beds made, floors done.</p></article>
+    <article class="upd"><img src="photos/05.jpg" alt="Empty white closet" loading="lazy" style="object-position:50% 70%"><p class="meta"><b>Closets</b></p><p class="line">Shelves wiped, floor vacuumed.</p></article>
+    <article class="upd"><img src="photos/01.jpg" alt="Clean vanity" loading="lazy" style="object-position:50% 85%"><p class="meta"><b>Vanities</b></p><p class="line">Counters cleared and wiped down.</p></article>
+  </div>
+  <p class="ask">Deep, move-out and Airbnb cleans: <a href="#book">ask us</a>.</p>
+</div></section>
+
+<section class="room"><div class="wrap">
+  <img src="photos/03.jpg" alt="Bathroom in Edgewater after a clean" loading="lazy">
+  <p class="cap">A bathroom in Edgewater, after.</p>
+</div></section>
+
+<section class="rev" id="reviews"><div class="wrap">
+  <div><p class="poster">5.0</p><small>29 Google reviews · <a href="https://maps.google.com/?cid=10433853332044439868">Read them on Google</a></small></div>
+  <div class="thread">
+    <article class="upd"><p class="meta"><b>Today</b> Bathroom done <span>· Carolina</span></p></article>
+    <p class="reply"><b>Carmen</b>My bathroom is spotless and my whole house smells amazing.</p>
+    <p class="reply"><b>Pablo</b>Next month I’m calling MEG Cleaning again.</p>
+    <p class="reply"><b>Anirudh</b>Literally one of the best.</p>
+  </div>
+</div></section>
+
+<div class="band close"><div class="wrap">
+  <p>Your next update could be Tuesday at 2.</p>
+  <a class="btn btn-white" href="#book">Book a clean</a>
+</div></div>
+</main>
+<footer><div class="wrap">MEG Cleaning Co. · (786) 965-0246 · Every day, 8 AM to 8 PM · Edgewater, Miami · Prototype omits how-it-works, area, FAQ and form (see 02-plan.md)</div></footer>
+<p class="proto">PROTOTYPE</p>
+</body>
+</html>
