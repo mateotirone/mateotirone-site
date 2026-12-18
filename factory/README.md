@@ -1,11 +1,27 @@
-# app.mateotirone.com: Sitefetch build floor
+# app.mateotirone.com: the Sitefetch office
 
-A 3D factory floor where Sitefetch client sites ride a conveyor through the website build phases
-(Discover, Research, Art direction, Plan, Build, Polish, your review, Launch). Robot agents work each
-station, Penny wanders the floor. The look is a dark warehouse whose big windows follow the viewer's local time of day. A site board lists every site to open and review (the MEG Cleaning Co. Phase 2 prototype is the one real site, in `public/sites/meg/`), and sites waiting for review can be approved or sent back.
+A dark 3D warehouse that maps the whole business, so you can see where everything is and how the process runs:
 
-Site builds come from the live builds feed as soon as it has a build; until then the floor runs sample builds on a timer. The **agent team corner** (Chief, Researcher, Builder, Reviewer,
-Scribe) reads the live autopilot status feed through `/api/status` and falls back to sample data when it can't.
+- **Lead finder** (find prospects, qualify gate) feeding the intake hopper.
+- **Build line**: sites ride a conveyor through Discover, Research, Art direction, Design check (1c), Plan, Build,
+  Polish, Your review and Publish preview.
+- **Outreach and inbox** (write the email, send, replies and conversations), **Clients** (claim and pay, intake and
+  photos, client approval, launch, reports and care) and the **Learning lab** (research library, weekly analytics,
+  change log, learning models).
+- The **agent team** corner, a **site board** to open and review every site, and two wall boards (funnel, money).
+
+Tap any station, desk, department sign or row in the side panel. Every step expands into: what it does, what's
+moving now, tools and connectors (how each is used, pricing, billed, budget), cost, metrics, blockers, skills, and
+files and PRs. Lamp colours show status: orange running, white test mode, grey built but off, faded desks planned.
+
+**Real vs Demo.** Real (the default) shows the true state from `public/data/process.json` (schema
+`sitefetch.process/v1`: budget, funnel, connectors, departments, steps, sites, queue, team snapshot). Every number
+there says where it came from; edit the file, or let the agents regenerate it, as the business changes. Real sites
+(Goldfish Cleaning Services in `public/sites/goldfish/`, MEG Cleaning Co. in `public/sites/meg/`) open in the site
+board. Demo runs sample builds on a timer and uses each step's `demo` numbers, to show the office at full speed.
+
+Once deployed, the live builds feed adds real builds to the line and the agent team reads the live status feed;
+until then the team corner shows the Dec 18 snapshot in Real mode and sample data in Demo.
 
 - `public/index.html`: the whole page (Three.js from jsDelivr).
 - `worker.js`: serves the page and proxies both feeds: `/api/builds` (issue labelled `builds-status`, schema
@@ -29,7 +45,7 @@ The page already exposes `window.factory.ingest(event)`:
 
 ```js
 factory.ingest({ id: 'job_123', name: 'Coral Way Plumbing', niche: 'Plumber', color: '#1F4FA3',
-                 stage: 'build',            // discover | research | art | plan | build | polish | review | launch
+                 stage: 'build',            // discover | research | art | check | plan | build | polish | review | launch (shown at Publish preview)
                  status: 'started',         // started | done | waiting | rejected
                  note: '6 pages built, 31 tests passing' })
 ```
